@@ -104,10 +104,6 @@ const ApplicationStatusDialog = ({ open, application, onClose, onUpdate, submitt
                             <Typography sx={{ fontSize: '0.87rem', fontWeight: 600, color: T.text }}>{application.first_name} {application.last_name}</Typography>
                         </Box>
                         <Box>
-                            <Typography sx={{ fontSize: '0.69rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.8, mb: 0.3 }}>Device</Typography>
-                            <Typography sx={{ fontSize: '0.87rem', fontWeight: 600, color: T.text }}>{application.device_name}</Typography>
-                        </Box>
-                        <Box>
                             <Typography sx={{ fontSize: '0.69rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.8, mb: 0.3 }}>Current Status</Typography>
                             <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.1, py: 0.35, borderRadius: '20px', bgcolor: currentMeta.bg }}>
                                 <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: currentMeta.color }} />

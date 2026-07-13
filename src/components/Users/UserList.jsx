@@ -131,7 +131,7 @@ const UserList = () => {
                         </Typography>
                     </Box>
                     <Typography sx={{ fontSize: '0.78rem', color: T.muted, ml: 0.5 }}>
-                        Combined view of all client and operational users
+                        Combined view of all applicants and operational users
                     </Typography>
                 </Box>
                 <Tooltip title="Refresh">
@@ -159,7 +159,7 @@ const UserList = () => {
                     </Box>
 
                     {[
-                        { val: filterType,   set: setFilterType,   opts: [['all','All Types'],['client','Client Users'],['operational','Operational']], label: 'Type' },
+                        { val: filterType,   set: setFilterType,   opts: [['all','All Types'],['applicant','Applicants'],['operational','Operational']], label: 'Type' },
                         { val: filterStatus, set: setFilterStatus, opts: [['all','All Status'],['Verified','Verified'],['Pending','Pending'],['Rejected','Rejected']], label: 'Status' },
                     ].map(({ val, set, opts, label }) => (
                         <FormControl key={label} size="small" sx={{ minWidth: { xs: '100%', sm: 140 } }}>
@@ -226,7 +226,7 @@ const UserList = () => {
                                 <TableRow key={`${user.user_category}-${user.id}`} hover sx={{ '&:hover': { bgcolor: T.bg }, transition: 'background-color 0.15s ease', animation: `fadeUp 0.35s ease-out ${i * 0.025}s both` }}>
                                     <TableCell sx={{ py: 1.8, borderBottom: `1px solid ${T.border}` }}>
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                                            <Avatar sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: user.user_category === 'client' ? T.accentSoft : T.purpleSoft, color: user.user_category === 'client' ? T.accent : T.purple, fontSize: '0.73rem', fontWeight: 700, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                                            <Avatar sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: user.user_category === 'applicant' ? T.accentSoft : T.purpleSoft, color: user.user_category === 'applicant' ? T.accent : T.purple, fontSize: '0.73rem', fontWeight: 700, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                                                 {user.first_name?.[0]}{user.last_name?.[0]}
                                             </Avatar>
                                             <Box>
@@ -237,8 +237,8 @@ const UserList = () => {
                                         </Box>
                                     </TableCell>
                                     <TableCell sx={{ py: 1.8, borderBottom: `1px solid ${T.border}` }}>
-                                        <Chip label={user.user_category === 'client' ? 'Client' : 'Operational'} size="small"
-                                              sx={{ height: 22, fontSize: '0.69rem', fontWeight: 600, bgcolor: user.user_category === 'client' ? T.accentSoft : T.purpleSoft, color: user.user_category === 'client' ? T.accent : T.purple }} />
+                                        <Chip label={user.user_category === 'applicant' ? 'Applicant' : 'Operational'} size="small"
+                                              sx={{ height: 22, fontSize: '0.69rem', fontWeight: 600, bgcolor: user.user_category === 'applicant' ? T.accentSoft : T.purpleSoft, color: user.user_category === 'applicant' ? T.accent : T.purple }} />
                                     </TableCell>
                                     {!isMobile && (
                                         <TableCell sx={{ py: 1.8, borderBottom: `1px solid ${T.border}` }}>
@@ -255,7 +255,7 @@ const UserList = () => {
                                     )}
                                     <TableCell sx={{ py: 1.8, borderBottom: `1px solid ${T.border}` }}>
                                         <IconButton size="small"
-                                                    onClick={() => navigate(user.user_category === 'client' ? `/client-users/${user.id}` : `/operational-users/${user.id}`)}
+                                                    onClick={() => navigate(user.user_category === 'applicant' ? `/applicants/${user.id}` : `/operational-users/${user.id}`)}
                                                     sx={{ width: 30, height: 30, borderRadius: '8px', bgcolor: T.accentSoft, color: T.accent, '&:hover': { bgcolor: '#DBEAFE' } }}>
                                             <SearchIcon sx={{ fontSize: 15 }} />
                                         </IconButton>

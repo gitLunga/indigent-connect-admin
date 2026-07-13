@@ -7,7 +7,7 @@ import {
     ManageAccounts as ManageIcon,
     ArrowForward as ArrowIcon,
     CheckCircle as CheckIcon,
-    Gavel as GavelIcon,
+    HomeWork as MunicipalIcon,
 } from '@mui/icons-material';
 // import logoImage from '../assets/logo.png';
 import Navbar from '../components/Navigation/Navbar';
@@ -26,25 +26,25 @@ const FEATURES = [
     {
         icon: SpeedIcon, color: T.accent, soft: T.accentSoft,
         title: 'Fast & Efficient',
-        desc: 'Streamlined processes for judicial administration with real-time updates and instant access to critical data.',
+        desc: 'Streamlined intake and assessment for indigent registration, with real-time updates and instant access to household data.',
     },
     {
         icon: SecurityIcon, color: T.green, soft: T.greenSoft,
         title: 'Secure & Compliant',
-        desc: 'Enterprise-grade security meeting judicial standards. Role-based access control with full audit trails.',
+        desc: 'Enterprise-grade security meeting municipal standards. Role-based access control with full audit trails.',
     },
     {
         icon: ManageIcon, color: T.purple, soft: T.purpleSoft,
         title: 'Powerful Management',
-        desc: 'Comprehensive tools for user management, document verification, device tracking and application approvals.',
+        desc: 'Comprehensive tools for applicant management, document verification, means-test assessment and service enrollment.',
     },
 ];
 
 const BULLETS = [
     'Real-time dashboard analytics',
     'Document verification workflow',
-    'Multi-region user management',
-    'Automated status notifications',
+    'Multi-region applicant management',
+    'Automated SLA status notifications',
 ];
 
 /* ══════════════════════════════════════════════════════════ */
@@ -74,7 +74,7 @@ const WelcomePage = () => {
                                     px: 1.4, py: 0.6, borderRadius: '20px',
                                     bgcolor: T.accentSoft, border: `1px solid ${T.accent}22`, mb: 2.5,
                                 }}>
-                                    <GavelIcon sx={{ fontSize: 12, color: T.accent }} />
+                                    <MunicipalIcon sx={{ fontSize: 12, color: T.accent }} />
                                     <Typography sx={{
                                         fontSize: '0.7rem', fontWeight: 700, color: T.accent,
                                         letterSpacing: 0.8, textTransform: 'uppercase',
@@ -90,8 +90,8 @@ const WelcomePage = () => {
                                     letterSpacing: '-0.5px', lineHeight: 1.2, mb: 1.5,
                                     fontFamily: 'Plus Jakarta Sans, sans-serif',
                                 }}>
-                                    Judicial Admin
-                                    <Box component="span" sx={{ color: T.accent }}> System</Box>
+                                    IndigentConnect
+                                    <Box component="span" sx={{ color: T.accent }}> Admin</Box>
                                 </Typography>
 
                                 <Typography sx={{
@@ -99,7 +99,7 @@ const WelcomePage = () => {
                                     lineHeight: 1.75, mb: 3.5, maxWidth: 460,
                                     fontFamily: 'Plus Jakarta Sans, sans-serif',
                                 }}>
-                                    Your comprehensive solution for judicial administration, user management and document verification — built for the demands of modern governance.
+                                    Your comprehensive solution for municipal indigent registration, applicant management and means-test assessment — built for the demands of modern local government.
                                 </Typography>
 
                                 {/* Bullet list */}
@@ -164,9 +164,9 @@ const WelcomePage = () => {
                                 }}>
                                     {/* Mini stat rows */}
                                     {[
-                                        { label: 'Active Users',        value: '2,847',  color: T.accent, soft: T.accentSoft },
-                                        { label: 'Documents Verified',  value: '14,203', color: T.green,  soft: T.greenSoft  },
-                                        { label: 'Pending Approvals',   value: '38',     color: T.amber,  soft: T.amberSoft  },
+                                        { label: 'Registered Applicants', value: '2,847',  color: T.accent, soft: T.accentSoft },
+                                        { label: 'Documents Verified',    value: '14,203', color: T.green,  soft: T.greenSoft  },
+                                        { label: 'Pending Assessments',   value: '38',     color: T.amber,  soft: T.amberSoft  },
                                     ].map(({ label, value, color, soft }, i) => (
                                         <Box key={label} sx={{
                                             p: 2, mb: i < 2 ? 1.5 : 0,
@@ -213,7 +213,7 @@ const WelcomePage = () => {
                         Everything you need to manage your system
                     </Typography>
                     <Typography sx={{ fontSize: '0.9rem', color: T.muted, maxWidth: 480, mx: 'auto', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                        Built specifically for judicial administration with compliance, security and efficiency in mind.
+                        Built specifically for municipal indigent registration with compliance, security and efficiency in mind.
                     </Typography>
                 </Box>
 
@@ -309,7 +309,7 @@ const WelcomePage = () => {
                 <Container maxWidth="lg">
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
                         <Typography sx={{ fontSize: '0.74rem', color: T.muted, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                            © {new Date().getFullYear()} Department of Justice — Judicial Admin System
+                            © {new Date().getFullYear()} IndigentConnect — Municipal Registration System
                         </Typography>
                         <Typography sx={{ fontSize: '0.74rem', color: T.muted, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                             Authorized personnel only

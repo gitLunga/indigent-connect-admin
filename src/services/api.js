@@ -39,7 +39,7 @@ const authApi = axios.create({
     headers: { 'Content-Type': 'application/json' },
 });
 
-const deviceApi = axios.create({
+const applicationApi = axios.create({
     baseURL: API_BASE_URL,
     headers: { 'Content-Type': 'application/json' },
 });
@@ -51,11 +51,6 @@ const slaApi = axios.create({
 
 const reportsApi = axios.create({
     baseURL: `${API_BASE_URL}/reports`,
-    headers: { 'Content-Type': 'application/json' },
-});
-
-const contractsApi = axios.create({
-    baseURL: `${API_BASE_URL}/contracts`,
     headers: { 'Content-Type': 'application/json' },
 });
 
@@ -72,7 +67,7 @@ const profileApi = axios.create({
 // Apply interceptors to every instance
 // authApi is excluded from handle401 — a 401 from login/refresh is an expected error
 // the component handles it; the global redirect would swallow the error before catch fires
-[api, notificationsApi, deviceApi, slaApi, reportsApi, contractsApi, auditApi, profileApi].forEach(inst => {
+[api, notificationsApi, applicationApi, slaApi, reportsApi, auditApi, profileApi].forEach(inst => {
     inst.interceptors.request.use(attachToken, (err) => Promise.reject(err));
     inst.interceptors.response.use((res) => res, handle401);
 });
@@ -97,13 +92,13 @@ export const adminAPI = {
     // Dashboard
     getDashboardData:      ()               => api.get('/dashboard'),
 
-    // Client users
+    // Applicants
     getAllUsers:           ()               => api.get('/all-users'),
-    getClientUsers:        ()               => api.get('/client-users'),
-    getClientUserById:     (id)             => api.get(`/client-users/${id}`),
-    updateUserStatus:      (id, data)       => api.patch(`/client-users/${id}/status`, data),
-    updateClientUser:      (id, data)       => api.put(`/client-users/${id}`, data),
-    deleteClientUser:      (id)             => api.delete(`/client-users/${id}`),
+    getApplicants:         ()               => api.get('/applicants'),
+    getApplicantById:      (id)             => api.get(`/applicants/${id}`),
+    updateUserStatus:      (id, data)       => api.patch(`/applicants/${id}/status`, data),
+    updateApplicant:       (id, data)       => api.put(`/applicants/${id}`, data),
+    deleteApplicant:       (id)             => api.delete(`/applicants/${id}`),
 
     // Operational users
     getOperationalUsers:            ()          => api.get('/operational-users'),
@@ -136,13 +131,8 @@ export const adminAPI = {
     // Search
     searchUsers:            (q)             => api.get(`/search?query=${q}`),
 
-    // Invoices
-    viewInvoice:            (userId)        => api.get(`/client-users/${userId}/invoice/view`),
-    downloadInvoice:        (userId)        => api.get(`/client-users/${userId}/invoice`),
-    getInvoiceInfo:         (userId)        => api.get(`/client-users/${userId}/invoice/info`),
-
     // Documents
-    getUserDocuments:       (userId)        => api.get(`/client-users/${userId}/documents`),
+    getUserDocuments:       (userId)        => api.get(`/applicants/${userId}/documents`),
     viewDocument:           (docId)         => api.get(`/documents/${docId}/view`),
     downloadDocument:       (docId)         => api.get(`/documents/${docId}/download`),
     updateDocumentStatus:   (docId, status, notes) =>
@@ -159,26 +149,13 @@ export const notificationsAPI = {
     deleteNotification:   (id)  => notificationsApi.delete(`/notifications/${id}`),
 };
 
-// ── Device / Application API ──────────────────────────────────────────────────
-export const deviceAPI = {
-    // Applications (admin view)
+// ── Application API ────────────────────────────────────────────────────────────
+export const applicationAPI = {
     getAllApplications:       (qs = '')      =>
-        deviceApi.get(`/applications/admin/applications${qs ? '?' + qs : ''}`),
-    getApplicationStatistics: ()             => deviceApi.get('/applications/admin/applications/stats'),
-    getApplicationDetails:    (id)           => deviceApi.get(`/applications/admin/applications/${id}`),
-    updateApplicationStatus:  (id, data)     => deviceApi.put(`/applications/admin/applications/${id}/status`, data),
-    placeOrder:               (id, data)     => deviceApi.post(`/applications/admin/applications/${id}/place-order`, data),
-
-    // Device catalog
-    getAllDevices:             ()             => deviceApi.get('/devices'),
-    getDeviceById:            (id)           => deviceApi.get(`/devices/${id}`),
-    createDevice:             (data)         => deviceApi.post('/devices', data),
-    updateDevice:             (id, data)     => deviceApi.put(`/devices/${id}`, data),
-    deleteDevice:             (id)           => deviceApi.delete(`/devices/${id}`),
-    searchDevices:            (q)            => deviceApi.get(`/devices/search?q=${q}`),
-    getDevicesByStatus:       (status)       => deviceApi.get(`/devices/status/${status}`),
-    getInventory:             ()             => deviceApi.get('/devices/inventory'),
-    updateDeviceStock:        (id, qty)      => deviceApi.patch(`/devices/${id}/stock`, { stock_quantity: qty }),
+        applicationApi.get(`/applications/admin/applications${qs ? '?' + qs : ''}`),
+    getApplicationStatistics: ()             => applicationApi.get('/applications/admin/applications/stats'),
+    getApplicationDetails:    (id)           => applicationApi.get(`/applications/admin/applications/${id}`),
+    updateApplicationStatus:  (id, data)     => applicationApi.put(`/applications/admin/applications/${id}/status`, data),
 };
 
 // ── SLA API ───────────────────────────────────────────────────────────────────
@@ -197,19 +174,8 @@ export const reportsAPI = {
     exportApplications:   (qs = '')       => reportsApi.get(`/applications/export${qs ? '?' + qs : ''}`, { responseType: 'blob' }),
     getUsers:             (qs = '')       => reportsApi.get(`/users${qs ? '?' + qs : ''}`),
     exportUsers:          (qs = '')       => reportsApi.get(`/users/export${qs ? '?' + qs : ''}`, { responseType: 'blob' }),
-    getInventory:         ()              => reportsApi.get('/inventory'),
-    exportInventory:      ()              => reportsApi.get('/inventory/export', { responseType: 'blob' }),
     getSla:               ()              => reportsApi.get('/sla'),
     exportSla:            ()              => reportsApi.get('/sla/export', { responseType: 'blob' }),
-};
-
-// ── Contracts API ─────────────────────────────────────────────────────────────
-export const contractsAPI = {
-    getSummary:           ()              => contractsApi.get('/summary'),
-    getList:              (qs = '')       => contractsApi.get(`/${qs ? '?' + qs : ''}`),
-    getExpiring:          (days = 30, qs = '') =>
-        contractsApi.get(`/expiring?days=${days}${qs ? '&' + qs : ''}`),
-    sendReminders:        (days = 30)     => contractsApi.post(`/send-reminders?days=${days}`),
 };
 
 // ── Audit API ─────────────────────────────────────────────────────────────────
@@ -222,30 +188,6 @@ export const auditAPI = {
 export const profileAPI = {
     getMe:    ()     => profileApi.get('/me'),
     updateMe: (data) => profileApi.patch('/me', data),
-};
-
-// ── PDF API ───────────────────────────────────────────────────────────────────
-const pdfApi = axios.create({ baseURL: `${API_BASE_URL}/pdf`, headers: { 'Content-Type': 'application/json' } });
-pdfApi.interceptors.request.use(attachToken, (err) => Promise.reject(err));
-pdfApi.interceptors.response.use((res) => res, handle401);
-
-export const pdfAPI = {
-    allocationLetter: (applicationId) => pdfApi.get(`/allocation-letter/${applicationId}`, { responseType: 'blob' }),
-    contractSummary:  (contractId)    => pdfApi.get(`/contract/${contractId}`,              { responseType: 'blob' }),
-    orderConfirmation:(orderId)       => pdfApi.get(`/order/${orderId}`,                    { responseType: 'blob' }),
-};
-
-// ── Device Returns API ────────────────────────────────────────────────────────
-const returnsApi = axios.create({ baseURL: `${API_BASE_URL}/returns`, headers: { 'Content-Type': 'application/json' } });
-returnsApi.interceptors.request.use(attachToken, (err) => Promise.reject(err));
-returnsApi.interceptors.response.use((res) => res, handle401);
-
-export const returnsAPI = {
-    list:         (qs = '')       => returnsApi.get(`/${qs ? '?' + qs : ''}`),
-    summary:      ()              => returnsApi.get('/summary'),
-    getOne:       (id)            => returnsApi.get(`/${id}`),
-    initiate:     (data)          => returnsApi.post('/', data),
-    updateStatus: (id, data)      => returnsApi.patch(`/${id}/status`, data),
 };
 
 // ── Delegation API ────────────────────────────────────────────────────────────
@@ -268,7 +210,6 @@ budgetApi.interceptors.response.use((res) => res, handle401);
 
 export const budgetAPI = {
     list:   (qs = '')   => budgetApi.get(`/${qs ? '?' + qs : ''}`),
-    spend:  (year)      => budgetApi.get(`/spend${year ? '?fiscal_year=' + year : ''}`),
     upsert: (data)      => budgetApi.post('/', data),
     remove: (id)        => budgetApi.delete(`/${id}`),
 };

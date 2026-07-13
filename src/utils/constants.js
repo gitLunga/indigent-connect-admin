@@ -1,15 +1,8 @@
 export const USER_ROLES = [
   { value: 'Admin', label: 'Administrator' },
-  { value: 'MTN_Staff', label: 'MTN Staff' },
-  { value: 'Approver', label: 'Approver' },
-];
-
-export const USER_TYPES = [
-  { value: 'Advocate', label: 'Advocate' },
-  { value: 'Magistrate', label: 'Magistrate' },
-  { value: 'Judge', label: 'Judge' },
-  { value: 'Clerk', label: 'Clerk' },
-  { value: 'Other', label: 'Other' },
+  { value: 'Intake_Clerk', label: 'Intake Clerk' },
+  { value: 'Assessment_Officer', label: 'Assessment Officer' },
+  { value: 'Supervisor', label: 'Supervisor' },
 ];
 
 export const REGIONS = [
@@ -22,13 +15,6 @@ export const REGIONS = [
   { value: 'NW', label: 'North West' },
   { value: 'LP', label: 'Limpopo' },
   { value: 'NC', label: 'Northern Cape' },
-];
-
-export const NETWORK_PROVIDERS = [
-  { value: 'MTN', label: 'MTN' },
-  { value: 'Vodacom', label: 'Vodacom' },
-  { value: 'Telkom', label: 'Telkom' },
-  { value: 'Cell_C', label: 'Cell C' },
 ];
 
 export const REGISTRATION_STATUS = [
@@ -44,25 +30,16 @@ export const TITLES = [
   { value: 'Ms', label: 'Ms' },
   { value: 'Dr', label: 'Dr' },
   { value: 'Prof', label: 'Prof' },
-  { value: 'Adv', label: 'Adv' },
-  { value: 'Hon', label: 'Hon' },
-];
-
-export const CONTRACT_DURATIONS = [
-  { value: 12, label: '12 months' },
-  { value: 24, label: '24 months' },
-  { value: 36, label: '36 months' },
 ];
 
 export const API_ENDPOINTS = {
   ADMIN: {
     DASHBOARD: '/admin/dashboard',
-    ALL_USERS: '/admin/all-users',
-    CLIENT_USERS: '/admin/client-users',
+    APPLICANTS: '/admin/applicants',
     OPERATIONAL_USERS: '/admin/operational-users',
     STATISTICS: '/admin/statistics',
     SEARCH: '/admin/search',
-    UPDATE_STATUS: '/admin/client-users/:id/status',
+    UPDATE_STATUS: '/admin/applicants/:id/status',
   },
 };
 
@@ -90,7 +67,7 @@ export const TABLE_CONFIG = {
 export const VALIDATION_RULES = {
   EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   PHONE: /^(\+27|0)[1-9][0-9]{8}$/,
-  PERSAL_ID: /^[0-9]{8,13}$/,
+  ID_NUMBER: /^[0-9]{13}$/,
   PASSWORD: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
 };
 
@@ -132,22 +109,3 @@ export const STATUS_ICONS = {
   Inactive: 'RemoveCircle',
   Expired: 'Error',
 };
-
-// export default {
-//   USER_ROLES,
-//   USER_TYPES,
-//   REGIONS,
-//   NETWORK_PROVIDERS,
-//   REGISTRATION_STATUS,
-//   TITLES,
-//   CONTRACT_DURATIONS,
-//   API_ENDPOINTS,
-//   LOCAL_STORAGE_KEYS,
-//   DATE_FORMATS,
-//   TABLE_CONFIG,
-//   VALIDATION_RULES,
-//   ERROR_MESSAGES,
-//   SUCCESS_MESSAGES,
-//   STATUS_COLORS,
-//   STATUS_ICONS,
-// };

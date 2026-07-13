@@ -8,7 +8,6 @@ import {
     People as PeopleIcon,
     Person as PersonIcon,
     Group as GroupIcon,
-    Assignment as AssignmentIcon,
     CheckCircle as VerifiedIcon,
     PendingActions as PendingIcon,
     Block as RejectedIcon,
@@ -183,8 +182,8 @@ const DashSkeleton = () => (
             <Skeleton variant="rectangular" width={100} height={36} sx={{ bgcolor: T.border, borderRadius: '10px' }} />
         </Box>
         <Grid container spacing={2.5}>
-            {[0,1,2,3].map(i => (
-                <Grid item xs={12} sm={6} md={3} key={i}>
+            {[0,1,2].map(i => (
+                <Grid item xs={12} sm={6} md={4} key={i}>
                     <Skeleton variant="rectangular" height={120} sx={{ bgcolor: T.border, borderRadius: '14px' }} />
                 </Grid>
             ))}
@@ -245,16 +244,15 @@ const Dashboard = () => {
 
     const { statistics, recent_registrations, activity_summary } = dashboardData;
 
-    const clientStats = statistics?.client_users?.stats || [];
+    const clientStats = statistics?.applicants?.stats || [];
     const verified    = clientStats.find(s => s.registration_status === 'Verified')?.count || 0;
     const pending     = clientStats.find(s => s.registration_status === 'Pending')?.count  || 0;
     const rejected    = clientStats.find(s => s.registration_status === 'Rejected')?.count || 0;
 
     const stats = [
         { label: 'Total Users',       value: statistics?.total_users              || 0, sub: 'All registered users',     icon: PeopleIcon,     palette: CARDS[0] },
-        { label: 'Client Users',      value: statistics?.client_users?.total      || 0, sub: 'Judicial system users',    icon: PersonIcon,     palette: CARDS[1] },
+        { label: 'Applicants',        value: statistics?.applicants?.total        || 0, sub: 'Indigent registration applicants', icon: PersonIcon, palette: CARDS[1] },
         { label: 'Operational Users', value: statistics?.operational_users?.total || 0, sub: 'Admin & staff users',      icon: GroupIcon,      palette: CARDS[2] },
-        { label: 'Active Contracts',  value: activity_summary?.active_contracts   || 0, sub: 'Active service contracts', icon: AssignmentIcon, palette: CARDS[3] },
     ];
 
     return (
@@ -289,7 +287,7 @@ const Dashboard = () => {
 
                 {/* Stat Cards */}
                 {stats.map((s, i) => (
-                    <Grid item xs={12} sm={6} md={3} key={s.label}>
+                    <Grid item xs={12} sm={6} md={4} key={s.label}>
                         <StatCard {...s} delay={i * 0.07} />
                     </Grid>
                 ))}
@@ -301,14 +299,14 @@ const Dashboard = () => {
                     </SectionCard>
                 </Grid>
 
-                {/* Client User Status */}
+                {/* Applicant Status */}
                 <Grid item xs={12} md={4}>
-                    <SectionCard title="Client User Status" subtitle="Distribution analysis" accent={T.green} delay={0.38}>
+                    <SectionCard title="Applicant Status" subtitle="Distribution analysis" accent={T.green} delay={0.38}>
                         {clientStats.length > 0 ? (
                             <>
-                                <StatusRow label="Verified" count={verified} total={statistics?.client_users?.total} cfg={STATUS_CFG.Verified} delay={0.44} />
-                                <StatusRow label="Pending"  count={pending}  total={statistics?.client_users?.total} cfg={STATUS_CFG.Pending}  delay={0.50} />
-                                <StatusRow label="Rejected" count={rejected} total={statistics?.client_users?.total} cfg={STATUS_CFG.Rejected} delay={0.56} />
+                                <StatusRow label="Verified" count={verified} total={statistics?.applicants?.total} cfg={STATUS_CFG.Verified} delay={0.44} />
+                                <StatusRow label="Pending"  count={pending}  total={statistics?.applicants?.total} cfg={STATUS_CFG.Pending}  delay={0.50} />
+                                <StatusRow label="Rejected" count={rejected} total={statistics?.applicants?.total} cfg={STATUS_CFG.Rejected} delay={0.56} />
                             </>
                         ) : (
                             <Typography sx={{ textAlign: 'center', py: 4, color: T.muted, fontStyle: 'italic', fontSize: '0.83rem' }}>
@@ -316,31 +314,23 @@ const Dashboard = () => {
                             </Typography>
                         )}
 
-                        {activity_summary && (
+                        {activity_summary?.top_applicants?.[0] && (
                             <>
                                 <Divider sx={{ borderColor: T.border, my: 2.5 }} />
                                 <Typography sx={{ fontSize: '0.67rem', fontWeight: 700, color: T.muted, letterSpacing: 1, textTransform: 'uppercase', mb: 1.5, display: 'flex', alignItems: 'center', gap: 0.7 }}>
                                     <TrophyIcon sx={{ fontSize: 13, color: T.amber }} /> System Highlights
                                 </Typography>
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, borderRadius: '10px', bgcolor: T.purpleSoft, border: `1px solid ${T.purple}22`, mb: 2 }}>
-                                    <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: T.text }}>Active Contracts</Typography>
-                                    <Typography className="mono" sx={{ fontSize: '1.4rem', fontWeight: 600, color: T.purple }}>
-                                        {activity_summary.active_contracts || 0}
+                                <Box sx={{ p: 2, borderRadius: '10px', bgcolor: T.greenSoft, border: `1px solid ${T.green}22` }}>
+                                    <Typography sx={{ fontSize: '0.65rem', fontWeight: 700, color: T.green, letterSpacing: 1, textTransform: 'uppercase', mb: 0.8 }}>
+                                        🏆 Top Applicant
+                                    </Typography>
+                                    <Typography sx={{ fontWeight: 700, fontSize: '0.87rem', color: T.text }}>
+                                        {activity_summary.top_applicants[0].first_name} {activity_summary.top_applicants[0].last_name}
+                                    </Typography>
+                                    <Typography className="mono" sx={{ fontSize: '0.67rem', color: T.muted }}>
+                                        #{activity_summary.top_applicants[0].applicant_id}
                                     </Typography>
                                 </Box>
-                                {activity_summary.top_applicants?.[0] && (
-                                    <Box sx={{ p: 2, borderRadius: '10px', bgcolor: T.greenSoft, border: `1px solid ${T.green}22` }}>
-                                        <Typography sx={{ fontSize: '0.65rem', fontWeight: 700, color: T.green, letterSpacing: 1, textTransform: 'uppercase', mb: 0.8 }}>
-                                            🏆 Top Applicant
-                                        </Typography>
-                                        <Typography sx={{ fontWeight: 700, fontSize: '0.87rem', color: T.text }}>
-                                            {activity_summary.top_applicants[0].first_name} {activity_summary.top_applicants[0].last_name}
-                                        </Typography>
-                                        <Typography className="mono" sx={{ fontSize: '0.67rem', color: T.muted }}>
-                                            #{activity_summary.top_applicants[0].client_user_id}
-                                        </Typography>
-                                    </Box>
-                                )}
                             </>
                         )}
                     </SectionCard>
@@ -348,35 +338,19 @@ const Dashboard = () => {
 
                 {/* Rankings */}
                 {activity_summary && (
-                    <>
-                        <Grid item xs={12} md={6}>
-                            <SectionCard title="Top Applicants" subtitle="By application count" accent={T.accent} delay={0.44}>
-                                {activity_summary.top_applicants?.length > 0
-                                    ? activity_summary.top_applicants.slice(0, 5).map((a, i) => (
-                                        <RankRow key={a.client_user_id || i} rank={i + 1}
-                                                 name={`${a.first_name} ${a.last_name}`}
-                                                 id={a.client_user_id} count={a.application_count}
-                                                 accent={T.accent} delay={0.48 + i * 0.06} />
-                                    ))
-                                    : <Typography sx={{ textAlign: 'center', py: 4, color: T.muted, fontStyle: 'italic', fontSize: '0.83rem' }}>No application data</Typography>
-                                }
-                            </SectionCard>
-                        </Grid>
-
-                        <Grid item xs={12} md={6}>
-                            <SectionCard title="Top Ordered Users" subtitle="By order frequency" accent={T.green} delay={0.50}>
-                                {activity_summary.top_ordered_users?.length > 0
-                                    ? activity_summary.top_ordered_users.slice(0, 5).map((u, i) => (
-                                        <RankRow key={u.client_user_id || i} rank={i + 1}
-                                                 name={`${u.first_name} ${u.last_name}`}
-                                                 id={u.client_user_id} count={u.order_count}
-                                                 accent={T.green} delay={0.54 + i * 0.06} />
-                                    ))
-                                    : <Typography sx={{ textAlign: 'center', py: 4, color: T.muted, fontStyle: 'italic', fontSize: '0.83rem' }}>No order data</Typography>
-                                }
-                            </SectionCard>
-                        </Grid>
-                    </>
+                    <Grid item xs={12} md={8}>
+                        <SectionCard title="Top Applicants" subtitle="By application count" accent={T.accent} delay={0.44}>
+                            {activity_summary.top_applicants?.length > 0
+                                ? activity_summary.top_applicants.slice(0, 5).map((a, i) => (
+                                    <RankRow key={a.applicant_id || i} rank={i + 1}
+                                             name={`${a.first_name} ${a.last_name}`}
+                                             id={a.applicant_id} count={a.application_count}
+                                             accent={T.accent} delay={0.48 + i * 0.06} />
+                                ))
+                                : <Typography sx={{ textAlign: 'center', py: 4, color: T.muted, fontStyle: 'italic', fontSize: '0.83rem' }}>No application data</Typography>
+                            }
+                        </SectionCard>
+                    </Grid>
                 )}
             </Grid>
         </Box>

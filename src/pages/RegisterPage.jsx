@@ -5,9 +5,8 @@ import {Box, Container, Typography, CircularProgress} from '@mui/material';
 import {
     Person as PersonIcon, Email as EmailIcon, Lock as LockIcon,
     Visibility as VisibilityIcon, VisibilityOff as VisibilityOffIcon,
-    AdminPanelSettings as AdminIcon, Build as StaffIcon,
-    HowToReg as ApproverIcon, Check as CheckIcon,
-    Gavel as ManagerIcon, AccountBalance as FinanceIcon,
+    AdminPanelSettings as AdminIcon, Check as CheckIcon,
+    Inbox as IntakeIcon, FactCheck as AssessmentIcon, SupervisorAccount as SupervisorIcon,
     ExpandMore as ExpandMoreIcon,
 } from '@mui/icons-material';
 import Navbar from '../components/Navigation/Navbar';
@@ -31,7 +30,7 @@ const TITLES = [
     {value: 'Prof', label: 'Professor'},
 ];
 
-// Top-level role cards shown to every registrant
+// Role cards shown to every registrant
 const USER_ROLES = [
     {
         value: 'Admin',
@@ -42,43 +41,28 @@ const USER_ROLES = [
         soft: T.roseSoft,
     },
     {
-        value: 'MTN_Staff',
-        label: 'MTN Staff',
-        description: 'Device and order management',
-        Icon: StaffIcon,
-        color: T.amber,
-        soft: T.amberSoft,
-    },
-    {
-        // Selecting 'Approver' reveals the sub-role picker below.
-        // The actual value sent to the API will be 'Manager' or 'Finance',
-        // never the literal string 'Approver'.
-        value: 'Approver',
-        label: 'Approver',
-        description: 'Application process approver — Manager or Finance',
-        Icon: ApproverIcon,
-        color: T.accent,
-        soft: T.accentSoft,
-    },
-];
-
-// Sub-roles shown only when Approver card is selected
-const APPROVER_SUB_ROLES = [
-    {
-        value: 'Manager',
-        label: 'Manager',
-        description: 'Stage 1 approver — reviews applications and forwards to Finance',
-        Icon: ManagerIcon,
+        value: 'Intake_Clerk',
+        label: 'Intake Clerk',
+        description: 'Stage 1 approver — reviews new applications for completeness',
+        Icon: IntakeIcon,
         color: T.accent,
         soft: T.accentSoft,
     },
     {
-        value: 'Finance',
-        label: 'Finance',
-        description: 'Stage 2 approver — gives final financial approval',
-        Icon: FinanceIcon,
+        value: 'Assessment_Officer',
+        label: 'Assessment Officer',
+        description: 'Stage 2 approver — conducts the means-test assessment',
+        Icon: AssessmentIcon,
         color: T.green,
         soft: T.greenSoft,
+    },
+    {
+        value: 'Supervisor',
+        label: 'Supervisor',
+        description: 'Oversight of intake and assessment queues',
+        Icon: SupervisorIcon,
+        color: T.purple,
+        soft: T.purpleSoft,
     },
 ];
 
@@ -270,23 +254,13 @@ const RegisterPage = () => {
 
     const [formData, setFormData] = useState({
         title: '', firstName: '', lastName: '', email: '',
-        // userRole holds the top-level card selection ('Admin','MTN_Staff','Approver')
         userRole: 'Admin',
-        // approverSubRole holds 'Manager' or 'Finance' — only used when userRole === 'Approver'
-        approverSubRole: '',
         password: '', confirmPassword: '',
     });
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-    // Derives the actual role value to send to the API:
-    // - 'Approver' card selected → send approverSubRole ('Manager' or 'Finance')
-    // - anything else → send userRole directly
-    const resolvedRole = formData.userRole === 'Approver'
-        ? formData.approverSubRole
-        : formData.userRole;
 
     const validateField = (field, value) => {
         switch (field) {
@@ -331,11 +305,6 @@ const RegisterPage = () => {
             if (err) newErrors[k] = err;
         });
 
-        // Extra validation: if Approver is selected, a sub-role must be chosen
-        if (formData.userRole === 'Approver' && !formData.approverSubRole) {
-            newErrors.approverSubRole = 'Please select Manager or Finance';
-        }
-
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors);
             return;
@@ -348,7 +317,7 @@ const RegisterPage = () => {
                 first_name: formData.firstName,
                 last_name: formData.lastName,
                 email: formData.email,
-                user_role: resolvedRole,   // 'Manager', 'Finance', 'Admin', or 'MTN_Staff'
+                user_role: formData.userRole,   // 'Admin', 'Intake_Clerk', 'Assessment_Officer', or 'Supervisor'
                 password: formData.password,
             });
             if (response.data.success) {
@@ -369,7 +338,6 @@ const RegisterPage = () => {
             <style>{`
                 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
                 @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
-                @keyframes slideDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
             `}</style>
 
             <Navbar/>
@@ -463,7 +431,6 @@ const RegisterPage = () => {
                                 <Box sx={{display: 'flex', flexDirection: 'column', gap: 1}}>
                                     {USER_ROLES.map(role => {
                                         const selected = formData.userRole === role.value;
-                                        const isApprover = role.value === 'Approver';
                                         return (
                                             <Box key={role.value}>
                                                 {/* Role card */}
@@ -471,17 +438,14 @@ const RegisterPage = () => {
                                                      onClick={() => !loading && setFormData(prev => ({
                                                          ...prev,
                                                          userRole: role.value,
-                                                         // Reset sub-role when switching away from Approver
-                                                         approverSubRole: role.value === 'Approver' ? prev.approverSubRole : '',
                                                      }))}
                                                      disabled={loading}
                                                      sx={{
                                                          display: 'flex', alignItems: 'center', gap: 1.5,
                                                          width: '100%', textAlign: 'left', p: 1.6,
-                                                         borderRadius: selected && isApprover ? '12px 12px 0 0' : '12px',
+                                                         borderRadius: '12px',
                                                          cursor: loading ? 'not-allowed' : 'pointer',
                                                          border: `2px solid ${selected ? role.color : T.border}`,
-                                                         borderBottom: selected && isApprover ? `2px solid ${role.color}` : undefined,
                                                          bgcolor: selected ? role.soft : T.bg,
                                                          transition: 'all 0.16s ease',
                                                          '&:hover': {borderColor: role.color, bgcolor: role.soft},
@@ -516,106 +480,6 @@ const RegisterPage = () => {
                                                         {selected && <CheckIcon sx={{fontSize: 11, color: '#fff'}}/>}
                                                     </Box>
                                                 </Box>
-
-                                                {/* ── Approver sub-role picker — only when Approver is selected ── */}
-                                                {isApprover && selected && (
-                                                    <Box sx={{
-                                                        border: `2px solid ${role.color}`,
-                                                        borderTop: 'none',
-                                                        borderRadius: '0 0 12px 12px',
-                                                        bgcolor: T.accentSoft,
-                                                        p: 1.8,
-                                                        animation: 'slideDown 0.2s ease-out',
-                                                    }}>
-                                                        <Typography sx={{
-                                                            fontSize: '0.68rem', fontWeight: 700, color: T.accent,
-                                                            textTransform: 'uppercase', letterSpacing: 0.8, mb: 1.2,
-                                                            fontFamily: 'Plus Jakarta Sans, sans-serif'
-                                                        }}>
-                                                            Select Approver Type
-                                                        </Typography>
-                                                        <Box sx={{display: 'flex', gap: 1, flexWrap: 'wrap'}}>
-                                                            {APPROVER_SUB_ROLES.map(sub => {
-                                                                const subSelected = formData.approverSubRole === sub.value;
-                                                                return (
-                                                                    <Box key={sub.value} component="button"
-                                                                         type="button"
-                                                                         onClick={() => !loading && setFormData(prev => ({
-                                                                             ...prev,
-                                                                             approverSubRole: sub.value,
-                                                                         }))}
-                                                                         disabled={loading}
-                                                                         sx={{
-                                                                             flex: 1,
-                                                                             minWidth: 140,
-                                                                             display: 'flex',
-                                                                             alignItems: 'flex-start',
-                                                                             gap: 1.2,
-                                                                             p: 1.4,
-                                                                             borderRadius: '10px',
-                                                                             textAlign: 'left',
-                                                                             cursor: loading ? 'not-allowed' : 'pointer',
-                                                                             border: `2px solid ${subSelected ? sub.color : T.border}`,
-                                                                             bgcolor: subSelected ? sub.soft : T.surface,
-                                                                             transition: 'all 0.15s ease',
-                                                                             '&:hover': {
-                                                                                 borderColor: sub.color,
-                                                                                 bgcolor: sub.soft
-                                                                             },
-                                                                         }}>
-                                                                        <Box sx={{
-                                                                            width: 30,
-                                                                            height: 30,
-                                                                            borderRadius: '8px',
-                                                                            bgcolor: subSelected ? sub.color : T.border,
-                                                                            display: 'flex',
-                                                                            alignItems: 'center',
-                                                                            justifyContent: 'center',
-                                                                            flexShrink: 0,
-                                                                            transition: 'background-color 0.15s'
-                                                                        }}>
-                                                                            <sub.Icon sx={{
-                                                                                fontSize: 15,
-                                                                                color: subSelected ? '#fff' : T.muted
-                                                                            }}/>
-                                                                        </Box>
-                                                                        <Box sx={{flex: 1}}>
-                                                                            <Typography sx={{
-                                                                                fontWeight: 700,
-                                                                                fontSize: '0.82rem',
-                                                                                color: subSelected ? sub.color : T.text,
-                                                                                lineHeight: 1.2,
-                                                                                fontFamily: 'Plus Jakarta Sans, sans-serif'
-                                                                            }}>{sub.label}</Typography>
-                                                                            <Typography sx={{
-                                                                                fontSize: '0.69rem', color: T.muted,
-                                                                                lineHeight: 1.35, mt: 0.3,
-                                                                                fontFamily: 'Plus Jakarta Sans, sans-serif'
-                                                                            }}>{sub.description}</Typography>
-                                                                        </Box>
-                                                                        {subSelected && (
-                                                                            <CheckIcon sx={{
-                                                                                fontSize: 14,
-                                                                                color: sub.color,
-                                                                                flexShrink: 0,
-                                                                                mt: 0.2
-                                                                            }}/>
-                                                                        )}
-                                                                    </Box>
-                                                                );
-                                                            })}
-                                                        </Box>
-                                                        {/* Sub-role validation error */}
-                                                        {errors.approverSubRole && (
-                                                            <Typography sx={{
-                                                                fontSize: '0.7rem', color: T.rose, mt: 1,
-                                                                fontFamily: 'Plus Jakarta Sans, sans-serif'
-                                                            }}>
-                                                                {errors.approverSubRole}
-                                                            </Typography>
-                                                        )}
-                                                    </Box>
-                                                )}
                                             </Box>
                                         );
                                     })}

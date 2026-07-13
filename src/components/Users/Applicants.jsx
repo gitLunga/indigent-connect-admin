@@ -61,8 +61,7 @@ const StatusChip = ({ status }) => {
 };
 
 /* ── Edit dialog ─────────────────────────────────────────────────────────── */
-const TITLES       = ['Mr', 'Mrs', 'Ms', 'Dr', 'Prof', 'Adv', 'Mag'];
-const USER_TYPES   = ['Magistrate', 'Advocate', 'Prosecutor', 'Clerk', 'Other'];
+const TITLES       = ['Mr', 'Mrs', 'Ms', 'Dr', 'Prof'];
 const VALID_STATUS = ['Pending', 'Verified', 'Rejected', 'Profile_Completed', 'Deactivated'];
 
 function EditDialog({ open, user, onClose, onSaved, showToast }) {
@@ -78,9 +77,8 @@ function EditDialog({ open, user, onClose, onSaved, showToast }) {
                 last_name:    user.last_name    || '',
                 email:        user.email        || '',
                 phone_number: user.phone_number || '',
-                persal_id:    user.persal_id    || '',
+                id_number:    user.id_number    || '',
                 region:       user.region       || '',
-                user_type:    user.user_type    || '',
                 department_id:user.department_id != null ? String(user.department_id) : '',
                 registration_status: user.registration_status || '',
             });
@@ -102,10 +100,10 @@ function EditDialog({ open, user, onClose, onSaved, showToast }) {
                 ...form,
                 department_id: form.department_id ? parseInt(form.department_id, 10) : null,
             };
-            await adminAPI.updateClientUser(user.client_user_id, payload);
+            await adminAPI.updateApplicant(user.applicant_id, payload);
 
             if (form.registration_status !== user.registration_status) {
-                await adminAPI.updateUserStatus(user.client_user_id, { status: form.registration_status, notes: '' });
+                await adminAPI.updateUserStatus(user.applicant_id, { status: form.registration_status, notes: '' });
             }
 
             onSaved();
@@ -121,10 +119,10 @@ function EditDialog({ open, user, onClose, onSaved, showToast }) {
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth
             PaperProps={{ sx: { borderRadius: '16px', border: `1px solid ${T.border}` } }}>
             <DialogTitle sx={{ fontWeight: 800, fontSize: '1rem', color: T.text, pb: 1 }}>
-                Edit Client User
+                Edit Applicant
                 {user && (
                     <Typography sx={{ fontSize: '0.75rem', color: T.muted, fontWeight: 400 }}>
-                        #{user.client_user_id} · {user.email}
+                        #{user.applicant_id} · {user.email}
                     </Typography>
                 )}
             </DialogTitle>
@@ -162,7 +160,7 @@ function EditDialog({ open, user, onClose, onSaved, showToast }) {
                     </Grid>
 
                     <Grid item xs={12} sm={6}>
-                        <TextField fullWidth size="small" label="PERSAL ID" value={form.persal_id || ''} onChange={set('persal_id')} sx={FIELD_SX} />
+                        <TextField fullWidth size="small" label="ID Number" value={form.id_number || ''} onChange={set('id_number')} sx={FIELD_SX} />
                     </Grid>
                     <Grid item xs={12} sm={6}>
                         <TextField fullWidth size="small" label="Department ID" value={form.department_id || ''} onChange={set('department_id')} type="number" sx={FIELD_SX} />
@@ -170,16 +168,6 @@ function EditDialog({ open, user, onClose, onSaved, showToast }) {
 
                     <Grid item xs={12} sm={6}>
                         <TextField fullWidth size="small" label="Region" value={form.region || ''} onChange={set('region')} sx={FIELD_SX} />
-                    </Grid>
-                    <Grid item xs={12} sm={6}>
-                        <FormControl fullWidth size="small" sx={FIELD_SX}>
-                            <Select value={form.user_type || ''} onChange={set('user_type')} displayEmpty
-                                renderValue={v => v || <span style={{ color: T.muted }}>User Type</span>}
-                                sx={{ borderRadius: '10px', fontSize: '0.83rem', '& .MuiOutlinedInput-notchedOutline': { borderColor: T.border } }}>
-                                <MenuItem value=""><em>Not set</em></MenuItem>
-                                {USER_TYPES.map(t => <MenuItem key={t} value={t} sx={{ fontSize: '0.83rem' }}>{t}</MenuItem>)}
-                            </Select>
-                        </FormControl>
                     </Grid>
 
                     <Grid item xs={12}>
@@ -225,7 +213,7 @@ function DeleteDialog({ open, user, onClose, onDeleted }) {
         setDeleting(true);
         setErr(null);
         try {
-            await adminAPI.deleteClientUser(user.client_user_id);
+            await adminAPI.deleteApplicant(user.applicant_id);
             onDeleted();
             onClose();
         } catch (e) {
@@ -276,7 +264,7 @@ function DeleteDialog({ open, user, onClose, onDeleted }) {
 }
 
 /* ── Main component ──────────────────────────────────────────────────────── */
-const ClientUsers = () => {
+const Applicants = () => {
     const theme   = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -292,26 +280,26 @@ const ClientUsers = () => {
     const [editUser, setEditUser]         = useState(null);
     const [deleteUser, setDeleteUser]     = useState(null);
 
-    const fetchClientUsers = useCallback(async () => {
+    const fetchApplicants = useCallback(async () => {
         try {
             setLoading(true);
-            const response = await adminAPI.getClientUsers();
+            const response = await adminAPI.getApplicants();
             setUsers(response.data.data.users);
         } catch (err) {
-            setError(err.message || 'Failed to fetch client users');
+            setError(err.message || 'Failed to fetch applicants');
         } finally {
             setLoading(false);
         }
     }, []);
 
-    useEffect(() => { fetchClientUsers(); }, [fetchClientUsers]);
+    useEffect(() => { fetchApplicants(); }, [fetchApplicants]);
 
     const handleSearch = async () => {
-        if (searchTerm.length < 2) { fetchClientUsers(); return; }
+        if (searchTerm.length < 2) { fetchApplicants(); return; }
         try {
             setLoading(true);
             const response = await adminAPI.searchUsers(searchTerm);
-            setUsers(response.data.data.users.filter(u => u.user_type === 'client' || !u.user_role));
+            setUsers(response.data.data.users.filter(u => u.user_type === 'applicant'));
         } catch (err) {
             setError(err.message || 'Search failed');
         } finally {
@@ -326,7 +314,7 @@ const ClientUsers = () => {
 
     const filteredUsers = useMemo(() => users.filter(u => {
         const s = searchTerm.toLowerCase();
-        const matchSearch = !s || u.first_name?.toLowerCase().includes(s) || u.last_name?.toLowerCase().includes(s) || u.email?.toLowerCase().includes(s) || u.persal_id?.toLowerCase().includes(s);
+        const matchSearch = !s || u.first_name?.toLowerCase().includes(s) || u.last_name?.toLowerCase().includes(s) || u.email?.toLowerCase().includes(s) || u.id_number?.toLowerCase().includes(s);
         const matchRegion = selectedRegion === 'all' || u.region === selectedRegion;
         const matchStatus = selectedStatus === 'all' || u.registration_status === selectedStatus;
         return matchSearch && matchRegion && matchStatus;
@@ -354,11 +342,11 @@ const ClientUsers = () => {
                             <PeopleIcon sx={{ fontSize: 20, color: T.accent }} />
                         </Box>
                         <Typography sx={{ fontSize: { xs: '1.25rem', md: '1.6rem' }, fontWeight: 800, color: T.text, letterSpacing: '-0.3px' }}>
-                            Client Users
+                            Applicants
                         </Typography>
                     </Box>
                     <Typography sx={{ fontSize: '0.78rem', color: T.muted, ml: 0.5 }}>
-                        Manage and review all judicial system client users
+                        Manage and review all indigent registration applicants
                     </Typography>
                 </Box>
                 <Chip
@@ -380,7 +368,7 @@ const ClientUsers = () => {
                     }}>
                         <SearchIcon sx={{ fontSize: 17, color: T.muted, flexShrink: 0 }} />
                         <input
-                            placeholder="Search by name, email, or Persal ID…"
+                            placeholder="Search by name, email, or ID number…"
                             value={searchTerm}
                             onChange={e => setSearchTerm(e.target.value)}
                             onKeyPress={e => e.key === 'Enter' && handleSearch()}
@@ -491,7 +479,7 @@ const ClientUsers = () => {
                                 </TableRow>
                             ) : (
                                 filteredUsers.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((user, i) => (
-                                    <TableRow key={user.client_user_id} hover sx={{
+                                    <TableRow key={user.applicant_id} hover sx={{
                                         '&:hover': { bgcolor: T.bg },
                                         transition: 'background-color 0.15s ease',
                                         animation: `fadeUp 0.35s ease-out ${i * 0.03}s both`,
@@ -507,7 +495,7 @@ const ClientUsers = () => {
                                                         {user.title} {user.first_name} {user.last_name}
                                                     </Typography>
                                                     <Typography className="mono" sx={{ fontSize: '0.67rem', color: T.muted }}>
-                                                        #{user.client_user_id}
+                                                        #{user.applicant_id}
                                                     </Typography>
                                                     {isMobile && (
                                                         <Typography sx={{ fontSize: '0.72rem', color: T.muted, mt: 0.2 }}>{user.email}</Typography>
@@ -544,7 +532,7 @@ const ClientUsers = () => {
                                                                 '&.Mui-disabled': { bgcolor: '#F1F5F9', color: T.muted } }}>
                                                     <DeleteIcon sx={{ fontSize: 15 }} />
                                                 </IconButton>
-                                                <IconButton size="small" onClick={() => window.location.href = `/client-users/${user.client_user_id}`}
+                                                <IconButton size="small" onClick={() => window.location.href = `/applicants/${user.applicant_id}`}
                                                             title="View full profile"
                                                             sx={{ width: 30, height: 30, borderRadius: '8px', bgcolor: T.accentSoft, color: T.accent, '&:hover': { bgcolor: '#DBEAFE' } }}>
                                                     <ViewIcon sx={{ fontSize: 15 }} />
@@ -575,17 +563,17 @@ const ClientUsers = () => {
                 open={!!editUser}
                 user={editUser}
                 onClose={() => setEditUser(null)}
-                onSaved={fetchClientUsers}
+                onSaved={fetchApplicants}
             />
 
             <DeleteDialog
                 open={!!deleteUser}
                 user={deleteUser}
                 onClose={() => setDeleteUser(null)}
-                onDeleted={fetchClientUsers}
+                onDeleted={fetchApplicants}
             />
         </Box>
     );
 };
 
-export default ClientUsers;
+export default Applicants;

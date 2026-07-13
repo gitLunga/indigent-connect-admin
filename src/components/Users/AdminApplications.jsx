@@ -5,19 +5,17 @@ import {
     TableHead, TableRow, TablePagination, Avatar, Tooltip,
     FormControl, Select, MenuItem, Button, Grid,
     Menu, Divider, useTheme, useMediaQuery,
-    Dialog, DialogTitle, DialogContent, DialogActions, TextField,
 } from '@mui/material';
 import {
     Search as SearchIcon,  Refresh as RefreshIcon,
     CheckCircle as ApprovedIcon, Cancel as RejectedIcon, Pending as PendingIcon,
     Block as CancelledIcon, Visibility as ViewIcon, Edit as EditIcon,
     MoreVert as MoreIcon, Email as EmailIcon, Call as CallIcon,
-    Person as PersonIcon, PhoneAndroid as DeviceIcon,
+    Person as PersonIcon, Description as ApplicationIcon,
     BarChart as ChartIcon,
     Clear as ClearIcon,
-    ShoppingCart as OrderIcon,
 } from '@mui/icons-material';
-import {deviceAPI} from '../../services/api';
+import {applicationAPI} from '../../services/api';
 import {useNavigate} from 'react-router-dom';
 import ApplicationStatusDialog from './ApplicationStatusDialog';
 import ApplicationDetailsDialog from './ApplicationDetailsDialog';
@@ -36,11 +34,11 @@ const T = {
 };
 
 const STATUS_META = {
-    Pending:         {color: T.amber,  soft: T.amberSoft,  icon: PendingIcon,   label: 'Pending'},
-    Pending_Finance: {color: T.purple, soft: T.purpleSoft, icon: PendingIcon,   label: 'Pending Finance'},
-    Approved:        {color: T.green,  soft: T.greenSoft,  icon: ApprovedIcon,  label: 'Approved'},
-    Rejected:        {color: T.rose,   soft: T.roseSoft,   icon: RejectedIcon,  label: 'Rejected'},
-    Cancelled:       {color: T.muted,  soft: '#F1F5F9',    icon: CancelledIcon, label: 'Cancelled'},
+    Pending:            {color: T.amber,  soft: T.amberSoft,  icon: PendingIcon,   label: 'Pending'},
+    Pending_Assessment: {color: T.purple, soft: T.purpleSoft, icon: PendingIcon,   label: 'Pending Assessment'},
+    Approved:           {color: T.green,  soft: T.greenSoft,  icon: ApprovedIcon,  label: 'Approved'},
+    Rejected:           {color: T.rose,   soft: T.roseSoft,   icon: RejectedIcon,  label: 'Rejected'},
+    Cancelled:          {color: T.muted,  soft: '#F1F5F9',    icon: CancelledIcon, label: 'Cancelled'},
 };
 
 const formatDate = (d) => {
@@ -52,11 +50,6 @@ const formatDate = (d) => {
     }
 };
 const fmt = (n) => parseInt(n) || 0;
-const fmtR = (a) => new Intl.NumberFormat('en-ZA', {
-    style: 'currency',
-    currency: 'ZAR',
-    minimumFractionDigits: 2
-}).format(a || 0);
 
 const StatusChip = ({status}) => {
     const m = STATUS_META[status] || {color: T.muted, soft: '#F1F5F9', icon: PendingIcon, label: status};
@@ -119,91 +112,6 @@ const MiniStatCard = ({label, value, sub, color, soft, Icon, delay}) => (
     </Paper>
 );
 
-// ── Place Order Confirmation Dialog ───────────────────────────────────────────
-const PlaceOrderDialog = ({open, application, onClose, onConfirm, submitting}) => {
-    const [notes, setNotes] = useState('');
-
-    useEffect(() => {
-        if (open) setNotes('');
-    }, [open]);
-
-    if (!application) return null;
-
-    return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth
-                PaperProps={{sx: {borderRadius: '16px', border: `1px solid ${T.border}`, boxShadow: '0 24px 60px rgba(15,31,61,0.14)', bgcolor: T.bg}}}>
-            <DialogTitle sx={{p: 0}}>
-                <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 3, py: 2.2, bgcolor: T.surface, borderBottom: `1px solid ${T.border}`}}>
-                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1.2}}>
-                        <Box sx={{width: 30, height: 30, borderRadius: '9px', bgcolor: T.cyanSoft, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-                            <OrderIcon sx={{fontSize: 16, color: T.cyan}}/>
-                        </Box>
-                        <Box>
-                            <Typography sx={{fontWeight: 700, fontSize: '0.95rem', color: T.text}}>Place MTN Order</Typography>
-                            <Typography className="mono" sx={{fontSize: '0.68rem', color: T.muted}}>#{application.application_id}</Typography>
-                        </Box>
-                    </Box>
-                    <IconButton onClick={onClose} size="small" disabled={submitting}
-                                sx={{color: T.muted, '&:hover': {bgcolor: T.roseSoft, color: T.rose}}}>
-                        <ClearIcon sx={{fontSize: 17}}/>
-                    </IconButton>
-                </Box>
-            </DialogTitle>
-
-            <DialogContent sx={{p: 3, bgcolor: T.bg}}>
-                {/* Application summary */}
-                <Box sx={{p: 2, mb: 2.5, borderRadius: '12px', bgcolor: T.surface, border: `1px solid ${T.border}`}}>
-                    <Grid container spacing={1.5}>
-                        {[
-                            {label: 'Applicant', value: `${application.first_name} ${application.last_name}`},
-                            {label: 'Device', value: application.device_name},
-                            {label: 'Plan', value: application.plan_name},
-                            {label: 'Monthly Cost', value: fmtR(application.monthly_cost)},
-                            {label: 'Contract', value: `${application.contract_duration_months} months`},
-                            {label: 'Total Value', value: fmtR((application.monthly_cost || 0) * (application.contract_duration_months || 0))},
-                        ].map(({label, value}) => (
-                            <Grid item xs={6} key={label}>
-                                <Typography sx={{fontSize: '0.67rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.8, mb: 0.2}}>{label}</Typography>
-                                <Typography sx={{fontSize: '0.85rem', fontWeight: 600, color: T.text}}>{value}</Typography>
-                            </Grid>
-                        ))}
-                    </Grid>
-                </Box>
-
-                {/* Confirmation callout */}
-                <Box sx={{mb: 2.5, px: 2, py: 1.5, borderRadius: '10px', bgcolor: T.cyanSoft, border: `1px solid ${T.cyan}33`}}>
-                    <Typography sx={{fontSize: '0.82rem', color: T.cyan, fontWeight: 600}}>
-                        This will place the MTN order for this application. The applicant will be notified.
-                        This action cannot be undone.
-                    </Typography>
-                </Box>
-
-                {/* Optional notes */}
-                <Typography sx={{fontSize: '0.72rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.8, mb: 1}}>
-                    Order Notes <span style={{fontWeight: 400, textTransform: 'none', letterSpacing: 0}}>(optional)</span>
-                </Typography>
-                <TextField fullWidth multiline rows={2}
-                           placeholder="Reference number, special instructions, etc."
-                           value={notes} onChange={e => setNotes(e.target.value)}
-                           sx={{'& .MuiOutlinedInput-root': {borderRadius: '10px', bgcolor: T.surface, fontSize: '0.83rem', '& fieldset': {borderColor: T.border}, '&:hover fieldset': {borderColor: T.cyan}, '&.Mui-focused fieldset': {borderColor: T.cyan}}, '& textarea': {fontFamily: 'Plus Jakarta Sans, sans-serif'}}}/>
-            </DialogContent>
-
-            <DialogActions sx={{px: 3, py: 2.2, bgcolor: T.surface, borderTop: `1px solid ${T.border}`, gap: 1.5}}>
-                <Button onClick={onClose} disabled={submitting}
-                        sx={{borderRadius: '10px', textTransform: 'none', fontWeight: 600, fontFamily: 'Plus Jakarta Sans, sans-serif', fontSize: '0.83rem', color: T.muted, border: `1px solid ${T.border}`, bgcolor: T.bg, px: 2.5, '&:hover': {bgcolor: T.border}}}>
-                    Cancel
-                </Button>
-                <Button onClick={() => onConfirm(application.application_id, notes)} disabled={submitting} variant="contained"
-                        sx={{borderRadius: '10px', textTransform: 'none', fontWeight: 700, fontFamily: 'Plus Jakarta Sans, sans-serif', fontSize: '0.83rem', px: 2.5, boxShadow: 'none',
-                            bgcolor: T.cyan, '&:hover': {bgcolor: '#0E7490', boxShadow: `0 4px 14px ${T.cyan}44`},
-                            '&.Mui-disabled': {bgcolor: T.border, color: T.muted}}}>
-                    {submitting ? 'Placing Order…' : 'Confirm & Place Order'}
-                </Button>
-            </DialogActions>
-        </Dialog>
-    );
-};
-
 const getInitials = (app) => {
     const f = app.first_name?.[0] || '';
     const l = app.last_name?.[0] || '';
@@ -214,7 +122,7 @@ const AdminApplications = () => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const navigate = useNavigate();
-    const {success, error: toastError, warning, info} = useToast();
+    const {success, error: toastError, warning} = useToast();
 
     const [allApplications, setAllApplications] = useState([]);
     const [applications, setApplications] = useState([]);
@@ -223,20 +131,18 @@ const AdminApplications = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
-    const [filters, setFilters] = useState({status: 'all', user_type: 'all', region: 'all'});
+    const [filters, setFilters] = useState({status: 'all', region: 'all'});
     const [stats, setStats] = useState(null);
     const [statusDialog, setStatusDialog] = useState({open: false, application: null});
     const [detailsDialog, setDetailsDialog] = useState({open: false, application: null});
-    const [orderDialog, setOrderDialog] = useState({open: false, application: null});
     const [anchorEl, setAnchorEl] = useState(null);
     const [selectedApp, setSelectedApp] = useState(null);
     const [submitting, setSubmitting] = useState(false);
-    const [orderSubmitting, setOrderSubmitting] = useState(false);
 
     const fetchApplications = useCallback(async () => {
         try {
             setLoading(true);
-            const response = await deviceAPI.getAllApplications('');
+            const response = await applicationAPI.getAllApplications('');
             const data = response.data?.data?.applications || response.data?.data || [];
             setAllApplications(Array.isArray(data) ? data : []);
             setError(null);
@@ -255,8 +161,6 @@ const AdminApplications = () => {
 
         if (filters.status !== 'all')
             result = result.filter(a => a.application_status === filters.status);
-        if (filters.user_type !== 'all')
-            result = result.filter(a => a.user_type === filters.user_type);
         if (filters.region !== 'all')
             result = result.filter(a => a.region === filters.region);
         if (searchTerm.trim()) {
@@ -264,8 +168,6 @@ const AdminApplications = () => {
             result = result.filter(a =>
                 `${a.first_name} ${a.last_name}`.toLowerCase().includes(q) ||
                 a.email?.toLowerCase().includes(q) ||
-                a.device_name?.toLowerCase().includes(q) ||
-                a.plan_name?.toLowerCase().includes(q) ||
                 String(a.application_id).includes(q)
             );
         }
@@ -276,7 +178,7 @@ const AdminApplications = () => {
 
     const fetchStatistics = useCallback(async () => {
         try {
-            const response = await deviceAPI.getApplicationStatistics();
+            const response = await applicationAPI.getApplicationStatistics();
             setStats(response.data?.data || null);
         } catch {
             // stats are non-critical — silent fail
@@ -295,7 +197,7 @@ const AdminApplications = () => {
     const handleStatusUpdate = async (applicationId, updateData) => {
         setSubmitting(true);
         try {
-            await deviceAPI.updateApplicationStatus(applicationId, updateData);
+            await applicationAPI.updateApplicationStatus(applicationId, updateData);
             success('Application status updated successfully.', 'Status Updated');
             setStatusDialog({open: false, application: null});
             await fetchApplications();
@@ -307,39 +209,7 @@ const AdminApplications = () => {
         }
     };
 
-    // ── Place MTN Order handler ────────────────────────────────────────────────
-    const handlePlaceOrder = async (applicationId, notes) => {
-        setOrderSubmitting(true);
-        try {
-            const adminUser = JSON.parse(localStorage.getItem('adminUser') || '{}');
-            const adminId = adminUser.op_user_id || adminUser.id;
-
-            if (!adminId) {
-                toastError('Could not determine admin user ID. Please log in again.', 'Auth Error');
-                return;
-            }
-
-            await deviceAPI.placeOrder(applicationId, {
-                admin_op_user_id: adminId,
-                notes: notes || null,
-            });
-
-            success(
-                `MTN order placed successfully for Application #${applicationId}. The applicant has been notified.`,
-                'Order Placed'
-            );
-            setOrderDialog({open: false, application: null});
-            await fetchApplications();
-        } catch (err) {
-            const msg = err.response?.data?.message || 'Failed to place order';
-            toastError(msg, 'Order Failed');
-        } finally {
-            setOrderSubmitting(false);
-        }
-    };
-
     const uniqueRegions = [...new Set(allApplications.map(a => a.region).filter(Boolean))];
-    const uniqueUserTypes = [...new Set(allApplications.map(a => a.user_type).filter(Boolean))];
 
     return (
         <Box sx={{animation: 'fadeUp 0.4s ease-out', fontFamily: 'Plus Jakarta Sans, sans-serif'}}>
@@ -356,7 +226,7 @@ const AdminApplications = () => {
                         Applications
                     </Typography>
                     <Typography sx={{fontSize: '0.78rem', color: T.muted, mt: 0.3}}>
-                        Manage and track all device applications
+                        Manage and track all indigent registration applications
                     </Typography>
                 </Box>
                 <Button onClick={fetchApplications} variant="outlined"
@@ -398,7 +268,7 @@ const AdminApplications = () => {
                         <input
                             value={searchTerm}
                             onChange={e => setSearchTerm(e.target.value)}
-                            placeholder="Search by name, email, device, ID…"
+                            placeholder="Search by name, email, ID…"
                             style={{border: 'none', outline: 'none', background: 'transparent', flex: 1, fontFamily: 'Plus Jakarta Sans, sans-serif', fontSize: '0.85rem', color: T.text}}
                         />
                         {searchTerm && (
@@ -419,17 +289,6 @@ const AdminApplications = () => {
                         </Select>
                     </FormControl>
 
-                    {/* User type filter */}
-                    {uniqueUserTypes.length > 0 && (
-                        <FormControl size="small" sx={{minWidth: 130}}>
-                            <Select value={filters.user_type} onChange={e => handleFilterChange('user_type', e.target.value)}
-                                    sx={{borderRadius: '8px', fontSize: '0.83rem', bgcolor: T.bg, '& .MuiOutlinedInput-notchedOutline': {borderColor: T.border}}}>
-                                <MenuItem value="all">All Types</MenuItem>
-                                {uniqueUserTypes.map(t => <MenuItem key={t} value={t}>{t}</MenuItem>)}
-                            </Select>
-                        </FormControl>
-                    )}
-
                     {/* Region filter */}
                     {uniqueRegions.length > 0 && (
                         <FormControl size="small" sx={{minWidth: 130}}>
@@ -441,8 +300,8 @@ const AdminApplications = () => {
                         </FormControl>
                     )}
 
-                    {(filters.status !== 'all' || filters.user_type !== 'all' || filters.region !== 'all' || searchTerm) && (
-                        <Button size="small" onClick={() => { setFilters({status: 'all', user_type: 'all', region: 'all'}); setSearchTerm(''); }}
+                    {(filters.status !== 'all' || filters.region !== 'all' || searchTerm) && (
+                        <Button size="small" onClick={() => { setFilters({status: 'all', region: 'all'}); setSearchTerm(''); }}
                                 sx={{borderRadius: '8px', textTransform: 'none', color: T.muted, fontSize: '0.8rem', px: 1.5}}>
                             Clear filters
                         </Button>
@@ -465,7 +324,7 @@ const AdminApplications = () => {
                     </Box>
                 ) : applications.length === 0 ? (
                     <Box sx={{textAlign: 'center', py: 10}}>
-                        <DeviceIcon sx={{fontSize: 48, color: T.border, mb: 1.5}}/>
+                        <ApplicationIcon sx={{fontSize: 48, color: T.border, mb: 1.5}}/>
                         <Typography sx={{fontWeight: 700, color: T.text, mb: 0.5}}>No applications found</Typography>
                         <Typography sx={{fontSize: '0.83rem', color: T.muted}}>Try adjusting your filters or search term.</Typography>
                     </Box>
@@ -474,7 +333,7 @@ const AdminApplications = () => {
                         <Table>
                             <TableHead>
                                 <TableRow sx={{bgcolor: T.bg}}>
-                                    {['ID', 'Applicant', !isMobile && 'Device & Plan', 'Status', !isMobile && 'Submitted', 'Actions'].filter(Boolean).map(h => (
+                                    {['ID', 'Applicant', 'Status', !isMobile && 'Submitted', 'Actions'].filter(Boolean).map(h => (
                                         <TableCell key={h} sx={{fontWeight: 700, fontSize: '0.72rem', color: T.muted, textTransform: 'uppercase', letterSpacing: 0.8, borderBottom: `1px solid ${T.border}`, py: 1.5}}>
                                             {h}
                                         </TableCell>
@@ -486,8 +345,6 @@ const AdminApplications = () => {
                                     .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                                     .map((app, i) => {
                                         const isLocked = ['Approved', 'Rejected', 'Cancelled'].includes(app.application_status);
-                                        const isApproved = app.application_status === 'Approved';
-                                        const hasOrder = !!app.order_id;
 
                                         return (
                                             <TableRow key={app.application_id} sx={{
@@ -498,7 +355,6 @@ const AdminApplications = () => {
                                                 {/* ID */}
                                                 <TableCell sx={{py: 1.8, borderBottom: `1px solid ${T.border}`}}>
                                                     <Typography className="mono" sx={{fontSize: '0.78rem', fontWeight: 600, color: T.accent}}>#{app.application_id}</Typography>
-                                                    <Typography className="mono" sx={{fontSize: '0.65rem', color: T.muted}}>Dev: {app.device_id}</Typography>
                                                 </TableCell>
 
                                                 {/* Applicant */}
@@ -511,36 +367,15 @@ const AdminApplications = () => {
                                                             <Typography sx={{fontSize: '0.82rem', fontWeight: 600, color: T.text}}>{app.first_name} {app.last_name}</Typography>
                                                             <Typography sx={{fontSize: '0.7rem', color: T.muted}}>{app.email}</Typography>
                                                             <Box sx={{display: 'flex', gap: 0.5, mt: 0.4, flexWrap: 'wrap'}}>
-                                                                {app.user_type && <Chip label={app.user_type} size="small" sx={{height: 18, fontSize: '0.65rem', fontWeight: 600, bgcolor: T.purpleSoft, color: T.purple}}/>}
                                                                 {app.region && <Chip label={app.region} size="small" sx={{height: 18, fontSize: '0.65rem', bgcolor: T.bg, color: T.muted, border: `1px solid ${T.border}`}}/>}
                                                             </Box>
                                                         </Box>
                                                     </Box>
                                                 </TableCell>
 
-                                                {/* Device */}
-                                                {!isMobile && (
-                                                    <TableCell sx={{py: 1.8, borderBottom: `1px solid ${T.border}`}}>
-                                                        <Typography sx={{fontSize: '0.82rem', fontWeight: 600, color: T.text}}>{app.device_name || '—'}</Typography>
-                                                        <Typography sx={{fontSize: '0.7rem', color: T.muted}}>{app.manufacturer}{app.model ? ` · ${app.model}` : ''}</Typography>
-                                                        <Box sx={{display: 'flex', gap: 0.5, mt: 0.4, alignItems: 'center'}}>
-                                                            {app.plan_name && <Chip label={app.plan_name} size="small" sx={{height: 18, fontSize: '0.65rem', bgcolor: T.cyanSoft, color: T.cyan}}/>}
-                                                            <Typography className="mono" sx={{fontSize: '0.7rem', fontWeight: 600, color: T.accent}}>{fmtR(app.monthly_cost)}</Typography>
-                                                        </Box>
-                                                        {app.contract_duration_months && <Typography sx={{fontSize: '0.68rem', color: T.muted}}>{app.contract_duration_months} mo contract</Typography>}
-                                                    </TableCell>
-                                                )}
-
                                                 {/* Status */}
                                                 <TableCell sx={{py: 1.8, borderBottom: `1px solid ${T.border}`}}>
                                                     <StatusChip status={app.application_status}/>
-                                                    {/* Show "Order Placed" badge if order exists */}
-                                                    {hasOrder && (
-                                                        <Box sx={{mt: 0.5, display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.3, borderRadius: '12px', bgcolor: T.cyanSoft, border: `1px solid ${T.cyan}33`}}>
-                                                            <OrderIcon sx={{fontSize: 10, color: T.cyan}}/>
-                                                            <Typography sx={{fontSize: '0.64rem', fontWeight: 700, color: T.cyan}}>Order Placed</Typography>
-                                                        </Box>
-                                                    )}
                                                     {app.rejection_reason && app.application_status === 'Rejected' && (
                                                         <Tooltip title={app.rejection_reason} arrow>
                                                             <Typography sx={{fontSize: '0.67rem', color: T.rose, mt: 0.4, cursor: 'help', maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
@@ -588,29 +423,6 @@ const AdminApplications = () => {
                                                             </span>
                                                         </Tooltip>
 
-                                                        {/* ── Place MTN Order — only for Approved, only if no order yet ── */}
-                                                        {isApproved && (
-                                                            <Tooltip title={hasOrder ? 'Order already placed' : 'Place MTN Order'}>
-                                                                <span>
-                                                                    <IconButton size="small"
-                                                                                onClick={() => {
-                                                                                    if (hasOrder) {
-                                                                                        info(`An order has already been placed for Application #${app.application_id}.`, 'Already Ordered');
-                                                                                        return;
-                                                                                    }
-                                                                                    setOrderDialog({open: true, application: app});
-                                                                                }}
-                                                                                sx={{width: 28, height: 28, borderRadius: '8px',
-                                                                                    bgcolor: hasOrder ? T.bg : T.cyanSoft,
-                                                                                    color: hasOrder ? T.muted : T.cyan,
-                                                                                    '&:hover': {bgcolor: hasOrder ? T.bg : '#A5F3FC'},
-                                                                                }}>
-                                                                        <OrderIcon sx={{fontSize: 14}}/>
-                                                                    </IconButton>
-                                                                </span>
-                                                            </Tooltip>
-                                                        )}
-
                                                         {/* More */}
                                                         <Tooltip title="More">
                                                             <IconButton size="small" onClick={e => { setAnchorEl(e.currentTarget); setSelectedApp(app); }}
@@ -652,29 +464,17 @@ const AdminApplications = () => {
                 application={detailsDialog.application}
                 onClose={() => setDetailsDialog({open: false, application: null})}
             />
-            <PlaceOrderDialog
-                open={orderDialog.open}
-                application={orderDialog.application}
-                submitting={orderSubmitting}
-                onClose={() => setOrderDialog({open: false, application: null})}
-                onConfirm={handlePlaceOrder}
-            />
 
             {/* ── Context Menu ── */}
             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => { setAnchorEl(null); setSelectedApp(null); }}
                   PaperProps={{elevation: 0, sx: {borderRadius: '12px', border: `1px solid ${T.border}`, boxShadow: '0 8px 30px rgba(15,31,61,0.10)', minWidth: 190}}}>
                 {selectedApp && [
                     {Icon: ViewIcon, color: T.accent, label: 'View Details', action: () => setDetailsDialog({open: true, application: selectedApp})},
-                    selectedApp.client_user_id && {Icon: PersonIcon, color: T.purple, label: 'View User Profile', action: () => navigate(`/client-users/${selectedApp.client_user_id}`)},
+                    selectedApp.applicant_id && {Icon: PersonIcon, color: T.purple, label: 'View User Profile', action: () => navigate(`/applicants/${selectedApp.applicant_id}`)},
                     selectedApp.email && {Icon: EmailIcon, color: T.muted, label: 'Email User', action: () => window.open(`mailto:${selectedApp.email}`, '_blank')},
                     selectedApp.phone_number && {Icon: CallIcon, color: T.muted, label: 'Call User', action: () => window.open(`tel:${selectedApp.phone_number}`, '_blank')},
                     'divider',
                     {Icon: EditIcon, color: T.amber, label: 'Update Status', action: () => setStatusDialog({open: true, application: selectedApp})},
-                    // Show Place Order in context menu too, only for Approved + no order yet
-                    selectedApp.application_status === 'Approved' && !selectedApp.order_id && {
-                        Icon: OrderIcon, color: T.cyan, label: 'Place MTN Order',
-                        action: () => setOrderDialog({open: true, application: selectedApp}),
-                    },
                 ].filter(Boolean).map((item, i) => item === 'divider'
                     ? <Divider key={i} sx={{borderColor: T.border}}/>
                     : (

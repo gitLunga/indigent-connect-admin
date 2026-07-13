@@ -31,8 +31,9 @@ const T = {
 
 const ROLE_META = {
     Admin: {color: T.rose, soft: T.roseSoft},
-    MTN_Staff: {color: T.amber, soft: T.amberSoft},
-    Approver: {color: T.accent, soft: T.accentSoft},
+    Intake_Clerk: {color: T.purple, soft: T.purpleSoft},
+    Assessment_Officer: {color: T.green, soft: T.greenSoft},
+    Supervisor: {color: T.amber, soft: T.amberSoft},
 };
 
 const RoleBadge = ({role}) => {
@@ -852,8 +853,9 @@ const OperationalUsers = () => {
                                     }}>
                                 {(USER_ROLES || [
                                     {value: 'Admin', label: 'Admin'},
-                                    {value: 'MTN_Staff', label: 'MTN_Staff'},
-                                    {value: 'Approver', label: 'Approver'},
+                                    {value: 'Intake_Clerk', label: 'Intake Clerk'},
+                                    {value: 'Assessment_Officer', label: 'Assessment Officer'},
+                                    {value: 'Supervisor', label: 'Supervisor'},
                                 ]).map(role => (
                                     <MenuItem key={role.value} value={role.value} sx={{fontSize: '0.85rem'}}>
                                         <Box sx={{display: 'flex', alignItems: 'center', gap: 1.2}}>

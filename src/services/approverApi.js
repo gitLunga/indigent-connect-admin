@@ -39,30 +39,30 @@ export const approverAPI = {
     // ── Shared ────────────────────────────────────────────────────────────────
     getApplicationDetail:  (id)      => approverApi.get(`/applications/${id}`),
     getApplicationHistory: (id)      => approverApi.get(`/applications/${id}/history`),
-    getMyClients:          (qs = '') => approverApi.get(`/my-clients${qs ? '?' + qs : ''}`),
+    getMyApplicants:       (qs = '') => approverApi.get(`/my-applicants${qs ? '?' + qs : ''}`),
 
-    // ── Manager ───────────────────────────────────────────────────────────────
+    // ── Intake Clerk ──────────────────────────────────────────────────────────
     // user_id removed from all calls — backend reads actor from JWT
-    getManagerQueue:       (qs = '') => approverApi.get(`/manager/queue${qs ? '?' + qs : ''}`),
-    getManagerStats:       ()        => approverApi.get('/manager/stats'),
-    managerApprove:        (id, data)=> approverApi.post(`/manager/applications/${id}/approve`, data),
-    managerReject:         (id, data)=> approverApi.post(`/manager/applications/${id}/reject`, data),
+    getIntakeQueue:        (qs = '') => approverApi.get(`/intake/queue${qs ? '?' + qs : ''}`),
+    getIntakeStats:        ()        => approverApi.get('/intake/stats'),
+    intakeApprove:         (id, data)=> approverApi.post(`/intake/applications/${id}/approve`, data),
+    intakeReject:          (id, data)=> approverApi.post(`/intake/applications/${id}/reject`, data),
 
-    bulkManagerApprove:    (ids, notes)            =>
-        approverApi.post('/manager/bulk-approve', { application_ids: ids, notes }),
-    bulkManagerReject:     (ids, rejection_reason) =>
-        approverApi.post('/manager/bulk-reject',  { application_ids: ids, rejection_reason }),
+    bulkIntakeApprove:     (ids, notes)            =>
+        approverApi.post('/intake/bulk-approve', { application_ids: ids, notes }),
+    bulkIntakeReject:      (ids, rejection_reason) =>
+        approverApi.post('/intake/bulk-reject',  { application_ids: ids, rejection_reason }),
 
-    // ── Finance ───────────────────────────────────────────────────────────────
-    getFinanceQueue:       (qs = '') => approverApi.get(`/finance/queue${qs ? '?' + qs : ''}`),
-    getFinanceStats:       ()        => approverApi.get('/finance/stats'),
-    financeApprove:        (id, data)=> approverApi.post(`/finance/applications/${id}/approve`, data),
-    financeReject:         (id, data)=> approverApi.post(`/finance/applications/${id}/reject`, data),
+    // ── Assessment Officer ────────────────────────────────────────────────────
+    getAssessmentQueue:    (qs = '') => approverApi.get(`/assessment/queue${qs ? '?' + qs : ''}`),
+    getAssessmentStats:    ()        => approverApi.get('/assessment/stats'),
+    assessmentApprove:     (id, data)=> approverApi.post(`/assessment/applications/${id}/approve`, data),
+    assessmentReject:      (id, data)=> approverApi.post(`/assessment/applications/${id}/reject`, data),
 
-    bulkFinanceApprove:    (ids, notes)            =>
-        approverApi.post('/finance/bulk-approve', { application_ids: ids, notes }),
-    bulkFinanceReject:     (ids, rejection_reason) =>
-        approverApi.post('/finance/bulk-reject',  { application_ids: ids, rejection_reason }),
+    bulkAssessmentApprove: (ids, notes)            =>
+        approverApi.post('/assessment/bulk-approve', { application_ids: ids, notes }),
+    bulkAssessmentReject:  (ids, rejection_reason) =>
+        approverApi.post('/assessment/bulk-reject',  { application_ids: ids, rejection_reason }),
 
     // ── Notifications — identity from JWT, no user_id params ──────────────────
     getNotifications:      ()    => rootApi.get('/notifications/user'),
@@ -71,7 +71,7 @@ export const approverAPI = {
     markAllAsRead:         ()    => rootApi.patch('/notifications/mark-all-read'),
     deleteNotification:    (id)  => rootApi.delete(`/notifications/${id}`),
 
-    // ── SLA (read-only, available to Manager and Finance) ─────────────────────
+    // ── SLA (read-only, available to Intake Clerk and Assessment Officer) ─────
     getSlaBreached:        (qs = '') => rootApi.get(`/sla/breached${qs ? '?' + qs : ''}`),
     getSlaApproaching:     (qs = '') => rootApi.get(`/sla/approaching${qs ? '?' + qs : ''}`),
     getSlaDetail:          (id)      => rootApi.get(`/sla/applications/${id}`),
@@ -83,8 +83,8 @@ export const approverAPI = {
             new_password:     newPw,
         }),
 
-    // ── Documents (read-only for Manager/Finance review) ─────────────────────
-    getUserDocuments: (userId) => approverApi.get(`/client-users/${userId}/documents`),
+    // ── Documents (read-only for Intake Clerk/Assessment Officer review) ─────
+    getUserDocuments: (userId) => approverApi.get(`/applicants/${userId}/documents`),
     viewDocument:     (docId)  => approverApi.get(`/documents/${docId}/view`),
     downloadDocument: (docId)  => approverApi.get(`/documents/${docId}/download`),
 };

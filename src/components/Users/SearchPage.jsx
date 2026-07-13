@@ -37,7 +37,7 @@ const StatusBadge = ({ status }) => {
 };
 
 const FILTER_GROUPS = [
-    { key: 'userType', opts: [{ v: 'all', l: 'All Types' }, { v: 'client', l: 'Client Users', color: T.accent, soft: T.accentSoft }, { v: 'operational', l: 'Operational', color: T.purple, soft: T.purpleSoft }] },
+    { key: 'userType', opts: [{ v: 'all', l: 'All Types' }, { v: 'applicant', l: 'Applicants', color: T.accent, soft: T.accentSoft }, { v: 'operational', l: 'Operational', color: T.purple, soft: T.purpleSoft }] },
     { key: 'status',   opts: [{ v: 'all', l: 'All Status' }, { v: 'Verified', l: 'Verified', color: T.green, soft: T.greenSoft }, { v: 'Pending', l: 'Pending', color: T.amber, soft: T.amberSoft }] },
 ];
 
@@ -88,7 +88,7 @@ const SearchPage = () => {
                     </Typography>
                 </Box>
                 <Typography sx={{ fontSize: '0.78rem', color: T.muted, ml: 0.5 }}>
-                    Find users by name, email, phone, or Persal ID
+                    Find users by name, email, phone, or ID number
                 </Typography>
             </Box>
 
@@ -99,7 +99,7 @@ const SearchPage = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, bgcolor: T.bg, border: `1px solid ${T.border}`, borderRadius: '12px', px: 1.8, py: 0.9, flex: 1, '&:focus-within': { borderColor: T.accent, boxShadow: `0 0 0 3px ${T.accentSoft}` }, transition: 'all 0.2s' }}>
                         <SearchIcon sx={{ fontSize: 17, color: T.muted, flexShrink: 0 }} />
                         <input
-                            placeholder="Search by name, email, phone, or Persal ID…"
+                            placeholder="Search by name, email, phone, or ID number…"
                             value={searchTerm}
                             onChange={e => setSearchTerm(e.target.value)}
                             onKeyPress={e => e.key === 'Enter' && performSearch(searchTerm)}
@@ -179,7 +179,7 @@ const SearchPage = () => {
                                         '&:hover': { transform: 'translateY(-3px)', boxShadow: `0 12px 32px rgba(15,31,61,0.09)`, borderColor: T.accent },
                                     }}>
                                         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, mb: 2 }}>
-                                            <Avatar sx={{ width: 44, height: 44, borderRadius: '12px', bgcolor: user.user_type === 'client' ? T.accentSoft : T.purpleSoft, color: user.user_type === 'client' ? T.accent : T.purple, fontSize: '0.88rem', fontWeight: 700, fontFamily: 'Plus Jakarta Sans, sans-serif', flexShrink: 0 }}>
+                                            <Avatar sx={{ width: 44, height: 44, borderRadius: '12px', bgcolor: user.user_type === 'applicant' ? T.accentSoft : T.purpleSoft, color: user.user_type === 'applicant' ? T.accent : T.purple, fontSize: '0.88rem', fontWeight: 700, fontFamily: 'Plus Jakarta Sans, sans-serif', flexShrink: 0 }}>
                                                 {user.first_name?.[0]}{user.last_name?.[0]}
                                             </Avatar>
                                             <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -189,8 +189,8 @@ const SearchPage = () => {
                                                     </Typography>
                                                     <StatusBadge status={user.registration_status} />
                                                 </Box>
-                                                <Chip label={user.user_type === 'client' ? 'Client User' : 'Operational'} size="small"
-                                                      sx={{ mt: 0.5, height: 20, fontSize: '0.67rem', fontWeight: 600, bgcolor: user.user_type === 'client' ? T.accentSoft : T.purpleSoft, color: user.user_type === 'client' ? T.accent : T.purple }} />
+                                                <Chip label={user.user_type === 'applicant' ? 'Applicant' : 'Operational'} size="small"
+                                                      sx={{ mt: 0.5, height: 20, fontSize: '0.67rem', fontWeight: 600, bgcolor: user.user_type === 'applicant' ? T.accentSoft : T.purpleSoft, color: user.user_type === 'applicant' ? T.accent : T.purple }} />
                                             </Box>
                                         </Box>
 
@@ -213,18 +213,18 @@ const SearchPage = () => {
                                                     <Typography sx={{ fontSize: '0.78rem', color: T.text }}>{user.region}</Typography>
                                                 </Box>
                                             )}
-                                            {user.persal_id && (
+                                            {user.id_number && (
                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                     <PersonIcon sx={{ fontSize: 13, color: T.muted }} />
-                                                    <Typography sx={{ fontSize: '0.78rem', color: T.text }}>Persal: </Typography>
-                                                    <Typography className="mono" sx={{ fontSize: '0.76rem', color: T.accent, fontWeight: 600 }}>{user.persal_id}</Typography>
+                                                    <Typography sx={{ fontSize: '0.78rem', color: T.text }}>ID: </Typography>
+                                                    <Typography className="mono" sx={{ fontSize: '0.76rem', color: T.accent, fontWeight: 600 }}>{user.id_number}</Typography>
                                                 </Box>
                                             )}
                                         </Box>
 
                                         <Box sx={{ mt: 2.5, display: 'flex', justifyContent: 'flex-end' }}>
                                             <Button size="small"
-                                                    onClick={() => window.location.href = user.user_type === 'client' ? `/client-users/${user.id}` : `/operational-users/${user.id}`}
+                                                    onClick={() => window.location.href = user.user_type === 'applicant' ? `/applicants/${user.id}` : `/operational-users/${user.id}`}
                                                     sx={{ borderRadius: '9px', textTransform: 'none', fontWeight: 700, fontFamily: 'Plus Jakarta Sans, sans-serif', fontSize: '0.78rem', color: T.accent, border: `1.5px solid ${T.accentSoft}`, bgcolor: T.accentSoft, px: 2, '&:hover': { bgcolor: '#DBEAFE', borderColor: T.accent } }}>
                                                 View Profile →
                                             </Button>

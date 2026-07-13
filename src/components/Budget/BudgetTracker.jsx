@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-    Box, Typography, Card, Grid, Button, Chip, LinearProgress,
+    Box, Typography, Card, Grid, Button,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
     TextField, MenuItem, Alert, CircularProgress,
     Dialog, DialogTitle, DialogContent, DialogActions,
@@ -11,32 +11,6 @@ import {
 } from '@mui/icons-material';
 import { budgetAPI, adminAPI } from '../../services/api';
 import { T } from '../Layout/Sidebar';
-
-const STATUS_COLOR = {
-    ok:        { bar: T.green,  label: 'OK',       bg: T.greenSoft,  color: T.green  },
-    warning:   { bar: T.amber,  label: 'Near Limit', bg: T.amberSoft, color: T.amber  },
-    over:      { bar: T.rose,   label: 'Over Budget', bg: T.roseSoft, color: T.rose   },
-    no_budget: { bar: T.muted,  label: 'No Budget', bg: T.bg,         color: T.muted  },
-};
-
-function SpendBar({ pct, status }) {
-    const c = STATUS_COLOR[status] || STATUS_COLOR.ok;
-    return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <LinearProgress variant="determinate" value={Math.min(pct ?? 0, 100)}
-                sx={{ flex: 1, height: 8, borderRadius: 4, bgcolor: c.bar + '22',
-                      '& .MuiLinearProgress-bar': { bgcolor: c.bar, borderRadius: 4 } }} />
-            <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: c.bar, minWidth: 36 }}>
-                {pct != null ? `${pct}%` : '—'}
-            </Typography>
-        </Box>
-    );
-}
-
-function StatusChip({ status }) {
-    const c = STATUS_COLOR[status] || STATUS_COLOR.no_budget;
-    return <Chip label={c.label} size="small" sx={{ fontSize: '0.68rem', fontWeight: 700, bgcolor: c.bg, color: c.color }} />;
-}
 
 // ── Upsert dialog ─────────────────────────────────────────────────────────────
 function UpsertBudgetDialog({ open, onClose, onSave }) {
@@ -69,7 +43,7 @@ function UpsertBudgetDialog({ open, onClose, onSave }) {
             <DialogContent>
                 {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
                 <Typography sx={{ fontSize: '0.85rem', color: T.muted, mb: 2 }}>
-                    Set the monthly device spend ceiling for a department. If a record already exists for the same department and year it will be updated.
+                    Set the monthly subsidy allocation ceiling for a department. If a record already exists for the same department and year it will be updated.
                 </Typography>
                 <Grid container spacing={2}>
                     <Grid item xs={12}>
@@ -109,7 +83,6 @@ function UpsertBudgetDialog({ open, onClose, onSave }) {
 }
 
 export default function BudgetTracker() {
-    const [spendData, setSpendData] = useState(null);
     const [budgets,   setBudgets]   = useState([]);
     const [loading,   setLoading]   = useState(false);
     const [error,     setError]     = useState(null);
@@ -117,35 +90,27 @@ export default function BudgetTracker() {
     const [upsertDlg, setUpsertDlg] = useState(false);
     const [delLoading, setDelLoad]  = useState(null);
 
-    const loadSpend = useCallback(async () => {
+    const loadBudgets = useCallback(async () => {
         setLoading(true); setError(null);
         try {
-            const [spendRes, budgetRes] = await Promise.all([
-                budgetAPI.spend(year),
-                budgetAPI.list(`fiscal_year=${year}`),
-            ]);
-            setSpendData(spendRes.data.data);
+            const budgetRes = await budgetAPI.list(`fiscal_year=${year}`);
             setBudgets(budgetRes.data.data);
         } catch (e) { setError(e.response?.data?.message || e.message); }
         finally { setLoading(false); }
     }, [year]);
 
-    useEffect(() => { loadSpend(); }, [loadSpend]);
+    useEffect(() => { loadBudgets(); }, [loadBudgets]);
 
     const deleteBudget = async (id) => {
         setDelLoad(id);
         try {
             await budgetAPI.remove(id);
-            await loadSpend();
+            await loadBudgets();
         } catch (e) { setError(e.response?.data?.message || e.message); }
         finally { setDelLoad(null); }
     };
 
-    const onSaved = () => { setUpsertDlg(false); loadSpend(); };
-
-    const totalSpend = spendData?.departments?.reduce((s, d) => s + d.monthly_spend, 0) || 0;
-    const overCount  = spendData?.over_budget || 0;
-    const warnCount  = spendData?.near_limit  || 0;
+    const onSaved = () => { setUpsertDlg(false); loadBudgets(); };
 
     return (
         <Box sx={{ p: 3, bgcolor: T.bg, minHeight: '100vh' }}>
@@ -153,7 +118,7 @@ export default function BudgetTracker() {
                 <Box>
                     <Typography sx={{ fontSize: '1.4rem', fontWeight: 800, color: T.text }}>Budget Tracker</Typography>
                     <Typography sx={{ fontSize: '0.85rem', color: T.muted, mt: 0.3 }}>
-                        Monitor departmental device spend against allocated budgets.
+                        Manage subsidy allocation ceilings per department.
                     </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
@@ -163,7 +128,7 @@ export default function BudgetTracker() {
                             return <MenuItem key={y} value={y}>{y}</MenuItem>;
                         })}
                     </TextField>
-                    <Button variant="outlined" startIcon={<RefreshIcon />} onClick={loadSpend} disabled={loading}
+                    <Button variant="outlined" startIcon={<RefreshIcon />} onClick={loadBudgets} disabled={loading}
                         sx={{ borderColor: T.border, color: T.text, borderRadius: '8px', textTransform: 'none', fontWeight: 700 }}>
                         Refresh
                     </Button>
@@ -174,88 +139,19 @@ export default function BudgetTracker() {
                 </Box>
             </Box>
 
-            {/* Summary cards */}
+            {/* Summary card */}
             <Grid container spacing={2} sx={{ mb: 3 }}>
                 <Grid item xs={6} sm={3}>
                     <Card sx={{ border: `1px solid ${T.border}`, borderRadius: '12px', boxShadow: 'none', p: '16px' }}>
-                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Total Monthly Spend</Typography>
+                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Budgets Configured</Typography>
                         <Typography sx={{ fontSize: '1.4rem', fontWeight: 800, color: T.text, mt: 0.4 }}>
-                            R {totalSpend.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                        </Typography>
-                    </Card>
-                </Grid>
-                <Grid item xs={6} sm={3}>
-                    <Card sx={{ border: `1px solid ${T.border}`, borderRadius: '12px', boxShadow: 'none', p: '16px' }}>
-                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Departments</Typography>
-                        <Typography sx={{ fontSize: '1.4rem', fontWeight: 800, color: T.text, mt: 0.4 }}>
-                            {spendData?.departments?.length ?? '—'}
-                        </Typography>
-                    </Card>
-                </Grid>
-                <Grid item xs={6} sm={3}>
-                    <Card sx={{ border: `1px solid ${overCount > 0 ? T.rose : T.border}`, borderRadius: '12px', boxShadow: 'none', p: '16px', bgcolor: overCount > 0 ? T.roseSoft : undefined }}>
-                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Over Budget</Typography>
-                        <Typography sx={{ fontSize: '1.4rem', fontWeight: 800, color: overCount > 0 ? T.rose : T.text, mt: 0.4 }}>
-                            {overCount}
-                        </Typography>
-                    </Card>
-                </Grid>
-                <Grid item xs={6} sm={3}>
-                    <Card sx={{ border: `1px solid ${warnCount > 0 ? T.amber : T.border}`, borderRadius: '12px', boxShadow: 'none', p: '16px', bgcolor: warnCount > 0 ? T.amberSoft : undefined }}>
-                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Near Limit (85%+)</Typography>
-                        <Typography sx={{ fontSize: '1.4rem', fontWeight: 800, color: warnCount > 0 ? T.amber : T.text, mt: 0.4 }}>
-                            {warnCount}
+                            {budgets.length}
                         </Typography>
                     </Card>
                 </Grid>
             </Grid>
 
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-
-            {/* Spend vs Budget table */}
-            <Card sx={{ border: `1px solid ${T.border}`, borderRadius: '14px', boxShadow: 'none', mb: 3 }}>
-                <Box sx={{ p: 2, borderBottom: `1px solid ${T.border}` }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.9rem', color: T.text }}>Spend vs Budget — FY {year}</Typography>
-                </Box>
-                <TableContainer>
-                    <Table size="small">
-                        <TableHead>
-                            <TableRow>
-                                {['Department','Active Contracts','Monthly Spend','Monthly Ceiling','Annual Projection','Utilisation','Status'].map(h => (
-                                    <TableCell key={h} sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase', color: T.muted, bgcolor: T.bg }}>{h}</TableCell>
-                                ))}
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {loading && (
-                                <TableRow><TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}><CircularProgress size={24} /></TableCell></TableRow>
-                            )}
-                            {!loading && !spendData?.departments?.length && (
-                                <TableRow><TableCell colSpan={7} sx={{ textAlign: 'center', color: T.muted, py: 4 }}>No spend data available.</TableCell></TableRow>
-                            )}
-                            {spendData?.departments?.map(d => (
-                                <TableRow key={d.department_id} hover sx={{ '&:last-child td': { border: 0 } }}>
-                                    <TableCell sx={{ fontSize: '0.8rem', fontWeight: 600 }}>{d.department_id}</TableCell>
-                                    <TableCell sx={{ fontSize: '0.8rem', textAlign: 'center' }}>{d.active_contracts}</TableCell>
-                                    <TableCell sx={{ fontSize: '0.8rem', fontWeight: 700 }}>
-                                        R {Number(d.monthly_spend).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                                    </TableCell>
-                                    <TableCell sx={{ fontSize: '0.8rem', color: T.muted }}>
-                                        {d.monthly_ceiling ? `R ${Number(d.monthly_ceiling).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}` : '—'}
-                                    </TableCell>
-                                    <TableCell sx={{ fontSize: '0.8rem', color: T.muted }}>
-                                        R {Number(d.projected_annual_spend).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
-                                    </TableCell>
-                                    <TableCell sx={{ minWidth: 160 }}>
-                                        <SpendBar pct={d.utilisation_pct} status={d.status} />
-                                    </TableCell>
-                                    <TableCell><StatusChip status={d.status} /></TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-            </Card>
 
             {/* Budget ceilings management */}
             <Card sx={{ border: `1px solid ${T.border}`, borderRadius: '14px', boxShadow: 'none' }}>
@@ -272,7 +168,10 @@ export default function BudgetTracker() {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {budgets.length === 0 && !loading && (
+                            {loading && (
+                                <TableRow><TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}><CircularProgress size={24} /></TableCell></TableRow>
+                            )}
+                            {!loading && budgets.length === 0 && (
                                 <TableRow><TableCell colSpan={7} sx={{ textAlign: 'center', color: T.muted, py: 3 }}>No budgets configured for this year.</TableCell></TableRow>
                             )}
                             {budgets.map(b => (

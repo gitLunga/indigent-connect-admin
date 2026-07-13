@@ -19,15 +19,13 @@ import {
     BarChart as ChartIcon,
     Search as SearchIcon,
     ChevronLeft as ChevronLeftIcon,
-    PhoneAndroid as PhoneAndroidIcon,
+    Description as ApplicationIcon,
     Gavel as GavelIcon,
     Speed as SpeedIcon,
     Settings as SettingsIcon,
     AdminPanelSettings as AdminIcon,
     Assessment as ReportsIcon,
     Security as AuditIcon,
-    Assignment as ContractIcon,
-    Replay as ReturnIcon,
     SwapHoriz as DelegationIcon,
     AccountBalance as BudgetIcon,
     Analytics as ExecutiveIcon,
@@ -60,18 +58,13 @@ const menuItems = [
     // ── Core ─────────────────────────────────────────────────────────────────
     { text: 'Dashboard',         icon: <DashboardIcon />,    path: '/dashboard' },
     { text: 'Executive View',    icon: <ExecutiveIcon />,    path: '/executive' },
-    { text: 'Applications',      icon: <PhoneAndroidIcon />, path: '/admin/applications' },
+    { text: 'Applications',      icon: <ApplicationIcon />,  path: '/admin/applications' },
     { text: 'Statistics',        icon: <ChartIcon />,        path: '/statistics' },
 
     // ── Users ─────────────────────────────────────────────────────────────────
-    { text: 'Client Users',      icon: <PersonIcon />,       path: '/client-users' },
+    { text: 'Applicants',        icon: <PersonIcon />,       path: '/applicants' },
     { text: 'Operational Users', icon: <GroupIcon />,        path: '/operational-users' },
     { text: 'Search Users',      icon: <SearchIcon />,       path: '/search' },
-
-    // ── Devices & Contracts ───────────────────────────────────────────────────
-    { text: 'Device Management', icon: <PhoneAndroidIcon />, path: '/admin/devices' },
-    { text: 'Contracts',         icon: <ContractIcon />,     path: '/contracts' },
-    { text: 'Device Returns',    icon: <ReturnIcon />,       path: '/returns' },
 
     // ── Governance ────────────────────────────────────────────────────────────
     { text: 'SLA Monitor',       icon: <SpeedIcon />,        path: '/admin/sla' },
@@ -104,11 +97,10 @@ if (!document.getElementById('ja-styles')) {
 }
 
 const ROLE_COLORS = {
-    Admin:     { color: T.accent, soft: T.accentSoft },
-    Manager:   { color: '#7C3AED', soft: '#EDE9FE'    },
-    Finance:   { color: '#059669', soft: '#D1FAE5'    },
-    Approver:  { color: '#D97706', soft: '#FEF3C7'    },
-    MTN_Staff: { color: T.muted,   soft: T.bg         },
+    Admin:              { color: T.accent, soft: T.accentSoft },
+    Intake_Clerk:       { color: '#7C3AED', soft: '#EDE9FE'    },
+    Assessment_Officer: { color: '#059669', soft: '#D1FAE5'    },
+    Supervisor:         { color: '#D97706', soft: '#FEF3C7'    },
 };
 
 const UserFooter = ({ navigate }) => {
@@ -171,7 +163,7 @@ const Sidebar = ({ mobileOpen, onDrawerToggle }) => {
                     </Box>
                     <Box>
                         <Typography sx={{ fontSize: '0.95rem', fontWeight: 800, color: T.text, lineHeight: 1.1 }}>
-                            Judicial
+                            IndigentConnect
                         </Typography>
                         <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: T.muted, letterSpacing: 0.5 }}>
                             Admin Portal

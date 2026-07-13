@@ -7,7 +7,6 @@ import {
 } from '@mui/icons-material';
 import {adminAPI} from '../../services/api';
 import DocumentViewer from './DocumentViewer';
-import InvoiceViewer from './InvoiceViewer';
 
 const T = {
     bg: '#F8F9FC', surface: '#FFFFFF', border: '#E8ECF4',
@@ -62,15 +61,12 @@ const Toast = ({msg, type, onClose}) => {
 
 /* ─────────────────────────────────────────────────────────────────────────
    Props:
-     documentId   — real document_id for regular docs; -1 for invoices
+     documentId   — document_id for this row
      fileName     — display name
-     documentType — e.g. 'ID', 'Payslip', 'Invoice'
+     documentType — e.g. 'ID', 'Proof_of_Income', 'Proof_of_Residence', 'Affidavit'
      documentStatus
-     isInvoice    — boolean; true when this row is an invoice
-     userId       — required when isInvoice=true (to call viewInvoice(userId))
-     userName     — optional display name for InvoiceViewer header
 ───────────────────────────────────────────────────────────────────────── */
-const QuickDocumentActions = ({documentId, fileName, documentType, documentStatus, isInvoice, userId, userName}) => {
+const QuickDocumentActions = ({documentId, fileName, documentType, documentStatus}) => {
 
     const [menuOpen, setMenuOpen] = useState(false);
     const [menuAnchor, setMenuAnchor] = useState(null);
@@ -89,27 +85,18 @@ const QuickDocumentActions = ({documentId, fileName, documentType, documentStatu
     };
     const handleMenuClose = () => setMenuOpen(false);
 
-    // Download — invoices use adminAPI.downloadInvoice(userId), docs use adminAPI.downloadDocument(documentId)
     const handleDownload = async () => {
         try {
             setLoading(true);
             handleMenuClose();
 
-            let response;
-            if (isInvoice) {
-                response = await adminAPI.downloadInvoice(userId);
-            } else {
-                response = await adminAPI.downloadDocument(documentId);
-            }
-
+            const response = await adminAPI.downloadDocument(documentId);
             const body = response.data;
             if (!body?.success || !body?.url) throw new Error('Failed to get download URL');
 
             // ✅ Always point to API server — body.url is /uploads/... relative path
             const apiBase = 'https://api.malcam.co.za';
             const fullUrl = body.url.startsWith('http') ? body.url : `${apiBase}${body.url}`;
-
-            console.log('⬇️ [QuickDocumentActions] Download URL:', fullUrl);
 
             const link = document.createElement('a');
             link.href = fullUrl;
@@ -146,7 +133,7 @@ const QuickDocumentActions = ({documentId, fileName, documentType, documentStatu
                      alignItems: 'center',
                      justifyContent: 'center',
                      cursor: loading ? 'not-allowed' : 'pointer',
-                     color: isInvoice ? T.accent : T.muted,
+                     color: T.muted,
                      transition: 'all 0.15s ease',
                      '&:hover': {bgcolor: T.accentSoft, color: T.accent, borderColor: T.accent}
                  }}>
@@ -170,12 +157,8 @@ const QuickDocumentActions = ({documentId, fileName, documentType, documentStatu
                         animation: 'fadeUp 0.18s ease-out'
                     }}>
                         {[
-                            {icon: ViewIcon, label: `View ${isInvoice ? 'Invoice' : 'Document'}`, onClick: handleView},
-                            {
-                                icon: DownloadIcon,
-                                label: `Download ${isInvoice ? 'Invoice' : 'Document'}`,
-                                onClick: handleDownload
-                            },
+                            {icon: ViewIcon, label: 'View Document', onClick: handleView},
+                            {icon: DownloadIcon, label: 'Download Document', onClick: handleDownload},
                         ].map(({icon: Icon, label, onClick}) => (
                             <Box key={label} component="button" type="button" onClick={onClick}
                                  sx={{
@@ -203,24 +186,14 @@ const QuickDocumentActions = ({documentId, fileName, documentType, documentStatu
                 </>
             )}
 
-            {/* Invoice rows open InvoiceViewer; regular docs open DocumentViewer */}
-            {isInvoice ? (
-                <InvoiceViewer
-                    open={viewerOpen}
-                    userId={userId}
-                    userName={userName || ''}
-                    onClose={() => setViewerOpen(false)}
-                />
-            ) : (
-                <DocumentViewer
-                    open={viewerOpen}
-                    documentId={documentId}
-                    fileName={fileName}
-                    documentType={documentType}
-                    documentStatus={documentStatus}
-                    onClose={() => setViewerOpen(false)}
-                />
-            )}
+            <DocumentViewer
+                open={viewerOpen}
+                documentId={documentId}
+                fileName={fileName}
+                documentType={documentType}
+                documentStatus={documentStatus}
+                onClose={() => setViewerOpen(false)}
+            />
 
             {toast && <Toast msg={toast.message} type={toast.type} onClose={() => setToast(null)}/>}
         </>

@@ -1,4 +1,4 @@
-// src/components/approver/ManagerDashboard.jsx
+// src/components/approver/IntakeDashboard.jsx
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
     Box, Paper, Typography, Grid, Table, TableBody, TableCell,
@@ -20,7 +20,6 @@ import {
     Refresh as RefreshIcon,
     Close as CloseIcon,
     Person as PersonIcon,
-    PhoneAndroid as DeviceIcon,
 
     Logout as LogoutIcon,
     Gavel as GavelIcon,
@@ -61,8 +60,6 @@ const T = {
     roseSoft:   '#FEE2E2',
     purple:     '#7C3AED',
     purpleSoft: '#EDE9FE',
-    manager:    '#1E4FD8',
-    managerSoft:'#EBF0FF',
 };
 
 const drawerWidth = 240;
@@ -86,7 +83,6 @@ const fmtDateTime = (d) => {
     try { return new Date(d).toLocaleString('en-ZA', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
     catch { return '—'; }
 };
-const fmtR = (n) => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', minimumFractionDigits: 2 }).format(n || 0);
 
 /* ── Sub-components ── */
 const LiveDot = () => (
@@ -122,11 +118,11 @@ const StatCard = ({ label, value, sub, icon: Icon, color, soft, delay = 0 }) => 
 
 const StatusChip = ({ status }) => {
     const cfg = {
-        Pending:         { color: T.amber,  soft: T.amberSoft,  icon: PendingIcon  },
-        Pending_Finance: { color: T.purple, soft: T.purpleSoft, icon: ApprovedIcon },
-        Approved:        { color: T.green,  soft: T.greenSoft,  icon: ApprovedIcon },
-        Rejected:        { color: T.rose,   soft: T.roseSoft,   icon: RejectedIcon },
-        Cancelled:       { color: T.muted,  soft: '#F1F5F9',    icon: RejectedIcon },
+        Pending:            { color: T.amber,  soft: T.amberSoft,  icon: PendingIcon  },
+        Pending_Assessment: { color: T.purple, soft: T.purpleSoft, icon: ApprovedIcon },
+        Approved:           { color: T.green,  soft: T.greenSoft,  icon: ApprovedIcon },
+        Rejected:           { color: T.rose,   soft: T.roseSoft,   icon: RejectedIcon },
+        Cancelled:          { color: T.muted,  soft: '#F1F5F9',    icon: RejectedIcon },
     }[status] || { color: T.muted, soft: '#F1F5F9', icon: PendingIcon };
     const Icon = cfg.icon;
     return (
@@ -362,7 +358,7 @@ const ProfileView = ({ user: initialUser }) => {
                                     <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', color: T.text }}>{displayName}</Typography>
                                     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.2, py: 0.3, borderRadius: '20px', bgcolor: T.purpleSoft, mt: 0.3 }}>
                                         <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: T.purple }} />
-                                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: T.purple }}>{(profile || initialUser).user_role || 'Manager'}</Typography>
+                                        <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: T.purple }}>{(profile || initialUser).user_role || 'Intake_Clerk'}</Typography>
                                     </Box>
                                 </Box>
                             </Box>
@@ -406,7 +402,7 @@ const ProfileView = ({ user: initialUser }) => {
                                 {[
                                     { label: 'Email',  value: (profile || initialUser).email || '—' },
                                     { label: 'User ID',value: `#${(profile || initialUser).op_user_id}`, mono: true },
-                                    { label: 'Role',   value: (profile || initialUser).user_role || 'Manager' },
+                                    { label: 'Role',   value: (profile || initialUser).user_role || 'Intake_Clerk' },
                                     { label: 'Dept',   value: (profile || initialUser).department_id || '—' },
                                 ].map(({ label, value, mono }) => (
                                     <Box key={label} sx={{ display: 'flex', py: 1.2, borderBottom: `1px solid ${T.border}`, '&:last-child': { borderBottom: 'none' } }}>
@@ -507,10 +503,10 @@ const AppDetailDialog = ({ open, app, onClose, onApprove, onReject, submitting }
     }, [open]);
 
     const fetchDocuments = useCallback(async () => {
-        if (!app?.client_user_id) return;
+        if (!app?.applicant_id) return;
         setDocLoading(true);
         try {
-            const res = await approverAPI.getUserDocuments(app.client_user_id);
+            const res = await approverAPI.getUserDocuments(app.applicant_id);
             setDocuments(res.data?.data?.documents || []);
         } catch { /* silent */ }
         finally { setDocLoading(false); }
@@ -600,7 +596,7 @@ const AppDetailDialog = ({ open, app, onClose, onApprove, onReject, submitting }
                 {/* ── Detail view ── */}
                 {view === 'detail' && (
                     <Grid container spacing={2.5}>
-                        <Grid item xs={12} md={6}>
+                        <Grid item xs={12}>
                             <Paper elevation={0} sx={{ p: 2.5, borderRadius: '12px', border: `1px solid ${T.border}`, bgcolor: T.surface }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb: 2, pb: 1.5, borderBottom: `1px solid ${T.border}` }}>
                                     <Box sx={{ width: 30, height: 30, borderRadius: '9px', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: T.accentSoft }}>
@@ -611,27 +607,9 @@ const AppDetailDialog = ({ open, app, onClose, onApprove, onReject, submitting }
                                 <InfoRow label="Full name"   value={`${app.applicant_title || ''} ${app.applicant_first_name} ${app.applicant_last_name}`} />
                                 <InfoRow label="Email"       value={app.applicant_email} />
                                 <InfoRow label="Phone"       value={app.applicant_phone} />
-                                <InfoRow label="Persal ID"   value={app.persal_id} />
+                                <InfoRow label="ID Number"   value={app.id_number} />
                                 <InfoRow label="Department"  value={app.department_id} />
                                 <InfoRow label="Region"      value={app.applicant_region} />
-                                <InfoRow label="User type"   value={app.applicant_type} />
-                            </Paper>
-                        </Grid>
-                        <Grid item xs={12} md={6}>
-                            <Paper elevation={0} sx={{ p: 2.5, borderRadius: '12px', border: `1px solid ${T.border}`, bgcolor: T.surface }}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb: 2, pb: 1.5, borderBottom: `1px solid ${T.border}` }}>
-                                    <Box sx={{ width: 30, height: 30, borderRadius: '9px', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: T.purpleSoft }}>
-                                        <DeviceIcon sx={{ fontSize: 16, color: T.purple }} />
-                                    </Box>
-                                    <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: T.text }}>Requested Device</Typography>
-                                </Box>
-                                <InfoRow label="Device"        value={app.device_name} />
-                                <InfoRow label="Model"         value={app.model} />
-                                <InfoRow label="Manufacturer"  value={app.manufacturer} />
-                                <InfoRow label="Plan"          value={app.plan_name} />
-                                <InfoRow label="Monthly cost"  value={fmtR(app.monthly_cost)} />
-                                <InfoRow label="Contract"      value={`${app.contract_duration_months || '—'} months`} />
-                                <InfoRow label="Total value"   value={fmtR((app.monthly_cost || 0) * (app.contract_duration_months || 0))} />
                             </Paper>
                         </Grid>
                         {app.approval_history?.length > 0 && (
@@ -809,10 +787,10 @@ const AppDetailDialog = ({ open, app, onClose, onApprove, onReject, submitting }
                 {view === 'approve' && (
                     <Box sx={{ py: 1 }}>
                         <Alert severity="info" sx={{ mb: 2.5, borderRadius: '10px', fontSize: '0.82rem' }}>
-                            You are approving Application #{app.application_id} for <strong>{app.applicant_first_name} {app.applicant_last_name}</strong> — {app.device_name}. This will forward the application to Finance for budget approval.
+                            You are approving Application #{app.application_id} for <strong>{app.applicant_first_name} {app.applicant_last_name}</strong>. This will forward the application for means-test assessment.
                         </Alert>
                         <Typography sx={{ fontSize: '0.76rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.8, mb: 0.8 }}>Notes (optional)</Typography>
-                        <TextField fullWidth multiline rows={3} placeholder="Add any notes for the Finance approver…"
+                        <TextField fullWidth multiline rows={3} placeholder="Add any notes for the assessment officer…"
                                    value={notes} onChange={e => setNotes(e.target.value)}
                                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: '0.85rem' } }} />
                     </Box>
@@ -892,7 +870,7 @@ const AppDetailDialog = ({ open, app, onClose, onApprove, onReject, submitting }
 };
 
 /* ── Sidebar ── */
-const ManagerSidebar = ({ mobileOpen, onClose, activeView, setActiveView }) => {
+const IntakeSidebar = ({ mobileOpen, onClose, activeView, setActiveView }) => {
     const theme    = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const user = JSON.parse(localStorage.getItem('adminUser') || '{}');
@@ -911,8 +889,8 @@ const ManagerSidebar = ({ mobileOpen, onClose, activeView, setActiveView }) => {
                         <GavelIcon sx={{ fontSize: 18, color: '#fff' }} />
                     </Box>
                     <Box>
-                        <Typography sx={{ fontSize: '0.95rem', fontWeight: 800, color: T.text, lineHeight: 1.1 }}>Judicial</Typography>
-                        <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: T.muted, letterSpacing: 0.5 }}>Manager Portal</Typography>
+                        <Typography sx={{ fontSize: '0.95rem', fontWeight: 800, color: T.text, lineHeight: 1.1 }}>IndigentConnect</Typography>
+                        <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: T.muted, letterSpacing: 0.5 }}>Intake Portal</Typography>
                     </Box>
                 </Box>
                 {isMobile && <IconButton onClick={onClose} size="small" sx={{ color: T.muted }}><ChevronLeftIcon fontSize="small" /></IconButton>}
@@ -939,7 +917,7 @@ const ManagerSidebar = ({ mobileOpen, onClose, activeView, setActiveView }) => {
                 <Divider sx={{ borderColor: T.border, mb: 2 }} />
                 <Box sx={{ px: 2, py: 1.5, borderRadius: '10px', bgcolor: T.bg, border: `1px solid ${T.border}`, mb: 1.5 }}>
                     <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: T.text }}>{user.first_name} {user.last_name}</Typography>
-                    <Typography sx={{ fontSize: '0.7rem', color: T.accent, fontWeight: 600 }}>Manager · Approver 1</Typography>
+                    <Typography sx={{ fontSize: '0.7rem', color: T.accent, fontWeight: 600 }}>Intake Clerk · Approver 1</Typography>
                 </Box>
                 <ListItemButton onClick={() => { localStorage.clear(); window.location.href = '/login'; }}
                                 sx={{ borderRadius: '10px', px: 1.5, py: 1, '&:hover': { bgcolor: T.roseSoft } }}>
@@ -967,7 +945,7 @@ const ManagerSidebar = ({ mobileOpen, onClose, activeView, setActiveView }) => {
 };
 
 /* ══════════════════ MAIN DASHBOARD ══════════════════ */
-const ManagerDashboard = () => {
+const IntakeDashboard = () => {
     const { success, error: toastError, warning } = useToast();
 
     const [queue,      setQueue]      = useState([]);
@@ -987,8 +965,8 @@ const ManagerDashboard = () => {
         try {
             setLoading(true);
             const [qRes, sRes] = await Promise.all([
-                approverAPI.getManagerQueue(),
-                approverAPI.getManagerStats(),
+                approverAPI.getIntakeQueue(),
+                approverAPI.getIntakeStats(),
             ]);
             setQueue(qRes.data?.data?.applications || []);
             setStats(sRes.data?.data?.stats || null);
@@ -1006,8 +984,7 @@ const ManagerDashboard = () => {
         const s = search.toLowerCase();
         return (
             `${a.applicant_first_name} ${a.applicant_last_name}`.toLowerCase().includes(s) ||
-            a.persal_id?.toLowerCase().includes(s) ||
-            a.device_name?.toLowerCase().includes(s) ||
+            a.id_number?.toLowerCase().includes(s) ||
             a.applicant_region?.toLowerCase().includes(s)
         );
     });
@@ -1015,8 +992,8 @@ const ManagerDashboard = () => {
     const handleApprove = async (id, notes) => {
         setSubmitting(true);
         try {
-            await approverAPI.managerApprove(id, { notes });
-            success(`Application #${id} approved and forwarded to Finance.`, 'Approved');
+            await approverAPI.intakeApprove(id, { notes });
+            success(`Application #${id} approved and forwarded for assessment.`, 'Approved');
             setDetailApp(null);
             await fetchData();
         } catch (err) {
@@ -1030,7 +1007,7 @@ const ManagerDashboard = () => {
         if (!rejection_reason?.trim()) { warning('Rejection reason is required.'); return; }
         setSubmitting(true);
         try {
-            await approverAPI.managerReject(id, { rejection_reason });
+            await approverAPI.intakeReject(id, { rejection_reason });
             success(`Application #${id} has been rejected.`, 'Rejected');
             setDetailApp(null);
             await fetchData();
@@ -1049,7 +1026,7 @@ const ManagerDashboard = () => {
                         <Typography sx={{ fontSize: { xs: '1.4rem', md: '1.7rem' }, fontWeight: 800, color: T.text, letterSpacing: '-0.3px' }}>Application Queue</Typography>
                         <LiveDot />
                     </Box>
-                    <Typography sx={{ fontSize: '0.78rem', color: T.muted }}>Applications awaiting your review · Manager stage</Typography>
+                    <Typography sx={{ fontSize: '0.78rem', color: T.muted }}>Applications awaiting your review · Intake stage</Typography>
                 </Box>
                 <Button onClick={fetchData} variant="outlined" startIcon={<RefreshIcon sx={{ fontSize: '16px !important' }} />}
                         sx={{ borderRadius: '10px', textTransform: 'none', fontWeight: 600, fontFamily: 'Plus Jakarta Sans', fontSize: '0.81rem', color: T.accent, borderColor: T.border, bgcolor: T.surface, px: 2.5, py: 1, '&:hover': { bgcolor: T.accentSoft, borderColor: T.accent } }}>
@@ -1097,7 +1074,7 @@ const ManagerDashboard = () => {
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5, p: 1.5, bgcolor: T.surface, borderRadius: '12px', border: `1px solid ${T.border}` }}>
                 <SearchIcon sx={{ fontSize: 18, color: T.muted, flexShrink: 0 }} />
-                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name, persal ID, device, region…"
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name, ID number, region…"
                        style={{ border: 'none', outline: 'none', background: 'transparent', flex: 1, fontFamily: 'Plus Jakarta Sans, sans-serif', fontSize: '0.87rem', color: T.text }} />
                 {search && <IconButton size="small" onClick={() => setSearch('')} sx={{ color: T.muted }}><CloseIcon fontSize="small" /></IconButton>}
             </Box>
@@ -1119,7 +1096,7 @@ const ManagerDashboard = () => {
                             <Table>
                                 <TableHead>
                                     <TableRow sx={{ bgcolor: T.bg }}>
-                                        {['Applicant', 'Region / Dept', 'Device', 'Monthly cost', 'Days waiting', 'Status', 'Actions'].map(h => (
+                                        {['Applicant', 'Region / Dept', 'Days waiting', 'Status', 'Actions'].map(h => (
                                             <TableCell key={h} sx={{ fontWeight: 700, fontSize: '0.72rem', color: T.muted, textTransform: 'uppercase', letterSpacing: 0.8, borderBottom: `1px solid ${T.border}`, py: 1.5 }}>{h}</TableCell>
                                         ))}
                                     </TableRow>
@@ -1134,21 +1111,13 @@ const ManagerDashboard = () => {
                                                     </Avatar>
                                                     <Box>
                                                         <Typography sx={{ fontSize: '0.83rem', fontWeight: 600, color: T.text }}>{app.applicant_first_name} {app.applicant_last_name}</Typography>
-                                                        <Typography sx={{ fontSize: '0.7rem', color: T.muted }}>{app.applicant_type} · {app.persal_id}</Typography>
+                                                        <Typography sx={{ fontSize: '0.7rem', color: T.muted }}>{app.id_number}</Typography>
                                                     </Box>
                                                 </Box>
                                             </TableCell>
                                             <TableCell sx={{ py: 1.5 }}>
                                                 <Typography sx={{ fontSize: '0.82rem', color: T.text }}>{app.applicant_region || '—'}</Typography>
                                                 <Typography sx={{ fontSize: '0.7rem', color: T.muted }}>{app.department_id || '—'}</Typography>
-                                            </TableCell>
-                                            <TableCell sx={{ py: 1.5 }}>
-                                                <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: T.text }}>{app.device_name}</Typography>
-                                                <Typography sx={{ fontSize: '0.7rem', color: T.muted }}>{app.model}</Typography>
-                                            </TableCell>
-                                            <TableCell sx={{ py: 1.5 }}>
-                                                <Typography className="mono" sx={{ fontSize: '0.85rem', fontWeight: 600, color: T.accent }}>{fmtR(app.monthly_cost)}</Typography>
-                                                <Typography sx={{ fontSize: '0.7rem', color: T.muted }}>{app.contract_duration_months}mo contract</Typography>
                                             </TableCell>
                                             <TableCell sx={{ py: 1.5 }}>
                                                 {(() => {
@@ -1182,7 +1151,7 @@ const ManagerDashboard = () => {
                                                             <ViewIcon sx={{ fontSize: 14 }} />
                                                         </IconButton>
                                                     </Tooltip>
-                                                    <Tooltip title="Approve & forward to Finance">
+                                                    <Tooltip title="Approve & forward for assessment">
                                                         <IconButton size="small" onClick={() => setDetailApp(app)}
                                                                     sx={{ width: 28, height: 28, borderRadius: '8px', bgcolor: T.greenSoft, color: T.green, '&:hover': { bgcolor: '#A7F3D0' } }}>
                                                             <ApproveIcon sx={{ fontSize: 14 }} />
@@ -1260,7 +1229,7 @@ const ManagerDashboard = () => {
         <Box sx={{ display: 'flex', bgcolor: T.bg, minHeight: '100vh' }}>
             <style>{globalStyles}</style>
             <CssBaseline />
-            <ManagerSidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} activeView={activeView} setActiveView={setActiveView} />
+            <IntakeSidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} activeView={activeView} setActiveView={setActiveView} />
             <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 3.5 }, width: { sm: `calc(100% - ${drawerWidth}px)` }, minHeight: '100vh' }}>
                 {/* Top bar */}
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3, pb: 2, borderBottom: `1px solid ${T.border}` }}>
@@ -1278,7 +1247,7 @@ const ManagerDashboard = () => {
                         <NotificationBell userId={user.op_user_id} />
 
                         <Box sx={{ px: 1.5, py: 0.5, borderRadius: '8px', bgcolor: T.accentSoft, border: `1px solid ${T.accent}22` }}>
-                            <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: T.accent }}>Manager · Approver 1</Typography>
+                            <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: T.accent }}>Intake Clerk · Approver 1</Typography>
                         </Box>
                         <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: T.text }}>{user.first_name} {user.last_name}</Typography>
                     </Box>
@@ -1294,4 +1263,4 @@ const ManagerDashboard = () => {
     );
 };
 
-export default ManagerDashboard;
+export default IntakeDashboard;

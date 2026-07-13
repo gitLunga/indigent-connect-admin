@@ -16,24 +16,21 @@ import Register from './pages/RegisterPage';
 
 import Dashboard from './components/Dashboard/Dashboard';
 import UserList from './components/Users/UserList';
-import ClientUsers from './components/Users/ClientUsers';
+import Applicants from './components/Users/Applicants';
 import OperationalUsers from './components/Users/OperationalUsers';
 import UserDetail from './components/Users/UserDetail';
 import Statistics from './components/Dashboard/Statistics';
 import SearchPage from './components/Users/SearchPage';
-import DeviceCatalogManagement from './components/Dashboard/DeviceManagement';
 
 import AdminApplications from './components/Users/AdminApplications';
 import SLAMonitor from './components/SLA/SLAMonitor';
 import ProfileSettings from './components/Settings/ProfileSettings';
 
-import ManagerDashboard from './components/approver/ManagerDashboard';
-import FinanceDashboard from './components/approver/FinanceDashboard';
+import IntakeDashboard from './components/approver/IntakeDashboard';
+import AssessmentDashboard from './components/approver/AssessmentDashboard';
 
 import ReportsPage          from './components/Reports/ReportsPage';
 import AuditLogViewer       from './components/Audit/AuditLogViewer';
-import ContractManagement   from './components/Contracts/ContractManagement';
-import DeviceReturns        from './components/Returns/DeviceReturns';
 import ApprovalDelegation   from './components/Delegation/ApprovalDelegation';
 import BudgetTracker        from './components/Budget/BudgetTracker';
 import ExecutiveDashboard   from './components/Dashboard/ExecutiveDashboard';
@@ -78,16 +75,16 @@ function App() {
                             />
 
                             <Route
-                                path="/client-users"
+                                path="/applicants"
                                 element={
                                     <MainLayout>
-                                        <ClientUsers/>
+                                        <Applicants/>
                                     </MainLayout>
                                 }
                             />
 
                             <Route
-                                path="/client-users/:id"
+                                path="/applicants/:id"
                                 element={
                                     <MainLayout>
                                         <UserDetail/>
@@ -113,22 +110,12 @@ function App() {
                                 }
                             />
 
-                            {/* NEW: Applications Management */}
+                            {/* Applications Management */}
                             <Route
                                 path="/admin/applications"
                                 element={
                                     <MainLayout>
                                         <AdminApplications/>
-                                    </MainLayout>
-                                }
-                            />
-
-                            {/* For Device Catalog Management */}
-                            <Route
-                                path="/admin/devices"
-                                element={
-                                    <MainLayout>
-                                        <DeviceCatalogManagement/>
                                     </MainLayout>
                                 }
                             />
@@ -169,14 +156,12 @@ function App() {
                                 }
                             />
 
-                            <Route path="/manager/dashboard" element={<ManagerDashboard/>}/>
-                            <Route path="/finance/dashboard" element={<FinanceDashboard/>}/>
+                            <Route path="/intake/dashboard" element={<IntakeDashboard/>}/>
+                            <Route path="/assessment/dashboard" element={<AssessmentDashboard/>}/>
 
                             {/* ── New pages ── */}
                             <Route path="/reports" element={<MainLayout><ReportsPage/></MainLayout>}/>
                             <Route path="/audit" element={<MainLayout><AuditLogViewer/></MainLayout>}/>
-                            <Route path="/contracts" element={<MainLayout><ContractManagement/></MainLayout>}/>
-                            <Route path="/returns" element={<MainLayout><DeviceReturns/></MainLayout>}/>
                             <Route path="/delegation" element={<MainLayout><ApprovalDelegation/></MainLayout>}/>
                             <Route path="/budget" element={<MainLayout><BudgetTracker/></MainLayout>}/>
                             <Route path="/executive" element={<MainLayout><ExecutiveDashboard/></MainLayout>}/>

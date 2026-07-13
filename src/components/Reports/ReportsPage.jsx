@@ -7,7 +7,6 @@ import {
 import {
     Download as DownloadIcon,
     Assessment as ReportIcon,
-    Inventory as InventoryIcon,
     People as PeopleIcon,
     Speed as SlaIcon,
     Refresh as RefreshIcon,
@@ -107,10 +106,8 @@ function ApplicationsReport() {
         { key: 'application_id',     label: 'ID' },
         { key: 'applicant_first_name', label: 'Applicant', render: (v, r) => `${r.applicant_first_name} ${r.applicant_last_name}` },
         { key: 'department_id',      label: 'Department' },
-        { key: 'device_name',        label: 'Device' },
         { key: 'application_status', label: 'Status', render: v => <Chip label={v} size="small" sx={{ fontSize: '0.7rem', fontWeight: 700 }} /> },
         { key: 'submission_date',    label: 'Submitted', render: v => v ? new Date(v).toLocaleDateString('en-ZA') : '—' },
-        { key: 'monthly_cost',       label: 'Monthly Cost', render: v => v ? `R ${Number(v).toFixed(2)}` : '—' },
     ];
 
     return (
@@ -119,7 +116,7 @@ function ApplicationsReport() {
                 <Grid item xs={6} sm={2}>
                     <TextField select fullWidth label="Status" size="small" value={filters.status} onChange={e => setFilters(f => ({ ...f, status: e.target.value }))}>
                         <MenuItem value="">All</MenuItem>
-                        {['Pending','Pending_Finance','Approved','Rejected','Cancelled'].map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+                        {['Pending','Pending_Assessment','Approved','Rejected','Cancelled'].map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
                     </TextField>
                 </Grid>
                 <Grid item xs={6} sm={2}>
@@ -169,7 +166,7 @@ function UsersReport() {
     const [loading,   setLoading] = useState(false);
     const [error,     setError]   = useState(null);
     const [exporting, setExp]     = useState(false);
-    const [filters,   setFilters] = useState({ user_type: '', registration_status: '', region: '' });
+    const [filters,   setFilters] = useState({ registration_status: '', region: '' });
 
     const buildQs = () => new URLSearchParams(Object.fromEntries(Object.entries(filters).filter(([,v]) => v))).toString();
 
@@ -192,13 +189,12 @@ function UsersReport() {
     };
 
     const COLS = [
-        { key: 'client_user_id',     label: 'ID' },
+        { key: 'applicant_id',       label: 'ID' },
         { key: 'full_name',          label: 'Name' },
         { key: 'email',              label: 'Email' },
-        { key: 'user_type',          label: 'Type' },
         { key: 'department_id',      label: 'Department' },
         { key: 'region',             label: 'Region' },
-        { key: 'persal_id',          label: 'PERSAL' },
+        { key: 'id_number',          label: 'ID Number' },
         { key: 'registration_status',label: 'Reg. Status' },
     ];
 
@@ -206,15 +202,9 @@ function UsersReport() {
         <Box>
             <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
                 <Grid item xs={6} sm={2}>
-                    <TextField select fullWidth size="small" label="User Type" value={filters.user_type} onChange={e => setFilters(f => ({ ...f, user_type: e.target.value }))}>
-                        <MenuItem value="">All</MenuItem>
-                        {['Permanent','Contract','Casual'].map(t => <MenuItem key={t} value={t}>{t}</MenuItem>)}
-                    </TextField>
-                </Grid>
-                <Grid item xs={6} sm={2}>
                     <TextField select fullWidth size="small" label="Reg. Status" value={filters.registration_status} onChange={e => setFilters(f => ({ ...f, registration_status: e.target.value }))}>
                         <MenuItem value="">All</MenuItem>
-                        {['Pending','Approved','Rejected','Suspended'].map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+                        {['Pending','Verified','Rejected','Deactivated'].map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
                     </TextField>
                 </Grid>
                 <Grid item xs={6} sm={2}>
@@ -243,59 +233,6 @@ function UsersReport() {
                     <DataTable columns={COLS} rows={data.rows} />
                 </>
             )}
-        </Box>
-    );
-}
-
-// ── Inventory tab ─────────────────────────────────────────────────────────────
-function InventoryReport() {
-    const [data, setData]       = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError]     = useState(null);
-    const [exporting, setExp]   = useState(false);
-
-    const load = async () => {
-        setLoading(true); setError(null);
-        try {
-            const res = await reportsAPI.getInventory();
-            setData(res.data.data);
-        } catch (e) { setError(e.response?.data?.message || e.message); }
-        finally { setLoading(false); }
-    };
-
-    const exportCsv = async () => {
-        setExp(true);
-        try {
-            const res = await reportsAPI.exportInventory();
-            downloadBlob(res.data, `inventory_report_${Date.now()}.csv`);
-        } catch (e) { setError('Export failed.'); }
-        finally { setExp(false); }
-    };
-
-    const COLS = [
-        { key: 'device_name',     label: 'Device' },
-        { key: 'model',           label: 'Model' },
-        { key: 'manufacturer',    label: 'Manufacturer' },
-        { key: 'plan_name',       label: 'Plan' },
-        { key: 'monthly_cost',    label: 'Monthly Cost', render: v => v ? `R ${Number(v).toFixed(2)}` : '—' },
-        { key: 'stock_quantity',  label: 'In Stock' },
-        { key: 'status',          label: 'Status', render: v => <Chip label={v} size="small" color={v === 'active' ? 'success' : 'default'} sx={{ fontSize: '0.7rem', fontWeight: 700 }} /> },
-    ];
-
-    return (
-        <Box>
-            <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
-                <Button variant="contained" onClick={load} disabled={loading} startIcon={loading ? <CircularProgress size={16} /> : <RefreshIcon />}
-                    sx={{ bgcolor: T.accent, '&:hover': { bgcolor: T.accentMid }, borderRadius: '8px', textTransform: 'none', fontWeight: 700 }}>
-                    {loading ? 'Loading…' : 'Generate Report'}
-                </Button>
-                <Button variant="outlined" onClick={exportCsv} disabled={exporting || !data} startIcon={<DownloadIcon />}
-                    sx={{ borderColor: T.accent, color: T.accent, borderRadius: '8px', textTransform: 'none', fontWeight: 700 }}>
-                    {exporting ? 'Exporting…' : 'Export CSV'}
-                </Button>
-            </Box>
-            {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-            {data && <DataTable columns={COLS} rows={data.rows} />}
         </Box>
     );
 }
@@ -359,7 +296,6 @@ function SlaReport() {
 const TABS = [
     { label: 'Applications', icon: <ReportIcon   fontSize="small" /> },
     { label: 'Users',        icon: <PeopleIcon    fontSize="small" /> },
-    { label: 'Inventory',    icon: <InventoryIcon fontSize="small" /> },
     { label: 'SLA',          icon: <SlaIcon       fontSize="small" /> },
 ];
 
@@ -372,7 +308,7 @@ export default function ReportsPage() {
             <Box sx={{ mb: 3 }}>
                 <Typography sx={{ fontSize: '1.4rem', fontWeight: 800, color: T.text }}>Reports & Exports</Typography>
                 <Typography sx={{ fontSize: '0.85rem', color: T.muted, mt: 0.3 }}>
-                    Generate and download CSV reports for applications, users, inventory, and SLA compliance.
+                    Generate and download CSV reports for applications, users, and SLA compliance.
                 </Typography>
             </Box>
 
@@ -388,8 +324,7 @@ export default function ReportsPage() {
                 <Box sx={{ p: 3 }}>
                     <TabPanel value={tab} index={0}><ApplicationsReport /></TabPanel>
                     <TabPanel value={tab} index={1}><UsersReport /></TabPanel>
-                    <TabPanel value={tab} index={2}><InventoryReport /></TabPanel>
-                    <TabPanel value={tab} index={3}><SlaReport /></TabPanel>
+                    <TabPanel value={tab} index={2}><SlaReport /></TabPanel>
                 </Box>
             </Card>
         </Box>

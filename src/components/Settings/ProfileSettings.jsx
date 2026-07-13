@@ -49,11 +49,10 @@ const T = {
 };
 
 const ROLE_COLORS = {
-    Admin:     { color: T.accent,  soft: T.accentSoft  },
-    Manager:   { color: T.purple,  soft: T.purpleSoft  },
-    Finance:   { color: T.green,   soft: T.greenSoft   },
-    Approver:  { color: T.amber,   soft: T.amberSoft   },
-    MTN_Staff: { color: T.muted,   soft: T.bg          },
+    Admin:              { color: T.accent, soft: T.accentSoft },
+    Intake_Clerk:       { color: T.purple, soft: T.purpleSoft },
+    Assessment_Officer: { color: T.green,  soft: T.greenSoft  },
+    Supervisor:         { color: T.amber,  soft: T.amberSoft  },
 };
 
 function roleStyle(role) {
@@ -356,10 +355,9 @@ function SystemTab() {
     if (!overview) return null;
 
     const SLA_CONFIG = {
-        'Manager Review':  { days: 3,  color: T.purple },
-        'Finance Review':  { days: 5,  color: T.accent },
-        'Order Placement': { days: 2,  color: T.amber  },
-        'Warning at':      { days: '80%', color: T.rose },
+        'Intake Review':     { days: 3,  color: T.purple },
+        'Assessment Review': { days: 5,  color: T.accent },
+        'Warning at':        { days: '80%', color: T.rose },
     };
 
     return (
@@ -371,7 +369,7 @@ function SystemTab() {
             <Grid container spacing={2} sx={{ mb: 3 }}>
                 {[
                     { label: 'Operational Users', value: overview.operational_users?.total ?? '—', color: T.accent, soft: T.accentSoft },
-                    { label: 'Client Users',       value: overview.client_users?.total ?? '—',       color: T.purple, soft: T.purpleSoft },
+                    { label: 'Applicants',         value: overview.applicants?.total ?? '—',         color: T.purple, soft: T.purpleSoft },
                     { label: 'Total Applications', value: overview.applications?.total ?? '—',       color: T.green,  soft: T.greenSoft  },
                 ].map(c => (
                     <Grid item xs={12} sm={4} key={c.label}>
@@ -428,7 +426,7 @@ function SystemTab() {
                         <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: T.text, mb: 1.5 }}>Application Pipeline</Typography>
                         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
                             {(overview.applications?.by_status || []).map(row => {
-                                const colorMap = { Pending: T.amber, Pending_Finance: T.purple, Approved: T.green, Rejected: T.rose, Completed: T.green };
+                                const colorMap = { Pending: T.amber, Pending_Assessment: T.purple, Approved: T.green, Rejected: T.rose, Cancelled: T.muted };
                                 const c = colorMap[row.application_status] || T.muted;
                                 return (
                                     <Box key={row.application_status} sx={{ p: 2, borderRadius: '12px', bgcolor: c + '12', border: `1px solid ${c}28`, textAlign: 'center', minWidth: 100 }}>
@@ -446,7 +444,7 @@ function SystemTab() {
 }
 
 /* ── Admin: Team management tab ──────────────────────────────────── */
-const DEPT_REQUIRED_ROLES = ['Manager', 'Finance'];
+const DEPT_REQUIRED_ROLES = ['Intake_Clerk', 'Assessment_Officer'];
 
 function TeamTab() {
     const { success, error: toastErr } = useToast();
@@ -454,7 +452,7 @@ function TeamTab() {
     const [departments, setDepartments] = useState([]);
     const [loading,     setLoading]     = useState(true);
     const [open,        setOpen]        = useState(false);
-    const [form,        setForm]        = useState({ title: '', first_name: '', last_name: '', email: '', user_role: 'Manager', department_id: '' });
+    const [form,        setForm]        = useState({ title: '', first_name: '', last_name: '', email: '', user_role: 'Admin', department_id: '' });
     const [saving,      setSaving]      = useState(false);
     const [delId,       setDelId]       = useState(null);
     const [togglingId,  setTogglingId]  = useState(null);
@@ -485,7 +483,7 @@ function TeamTab() {
             await adminAPI.createOperationalUser(form);
             success(`${form.first_name} ${form.last_name} created. Credentials sent to their email.`, 'User Created');
             setOpen(false);
-            setForm({ title: '', first_name: '', last_name: '', email: '', user_role: 'Manager', department_id: '' });
+            setForm({ title: '', first_name: '', last_name: '', email: '', user_role: 'Admin', department_id: '' });
             load();
         } catch (e) {
             toastErr(e.response?.data?.message || 'Failed to create user.', 'Error');
@@ -647,7 +645,7 @@ function TeamTab() {
                             <FormControl fullWidth size="small">
                                 <InputLabel sx={{ fontSize: '0.8rem' }}>Role</InputLabel>
                                 <Select value={form.user_role} label="Role" onChange={e => setForm(f => ({ ...f, user_role: e.target.value, department_id: '' }))} sx={{ fontSize: '0.82rem' }}>
-                                    {['Admin', 'Manager', 'Finance', 'Approver', 'MTN_Staff'].map(o => <MenuItem key={o} value={o} sx={{ fontSize: '0.82rem' }}>{o}</MenuItem>)}
+                                    {['Admin', 'Intake_Clerk', 'Assessment_Officer', 'Supervisor'].map(o => <MenuItem key={o} value={o} sx={{ fontSize: '0.82rem' }}>{o}</MenuItem>)}
                                 </Select>
                             </FormControl>
                         </Grid>

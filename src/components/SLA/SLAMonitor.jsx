@@ -43,24 +43,23 @@ const T = {
 
 /* ── SLA thresholds (mirrors slaConfig.js defaults) ─────────────── */
 const SLA_CONFIG = {
-    'Manager Review':  { days: 3, color: T.purple, soft: T.purpleSoft },
-    'Finance Review':  { days: 5, color: T.accent,  soft: T.accentSoft },
-    'Order Placement': { days: 2, color: T.amber,   soft: T.amberSoft  },
+    'Intake Review':     { days: 3, color: T.purple, soft: T.purpleSoft },
+    'Assessment Review': { days: 5, color: T.accent,  soft: T.accentSoft },
 };
 
 /* ── How SLA works content ───────────────────────────────────────── */
 const SLA_HELP = [
     {
         q: 'What is an SLA?',
-        a: 'An SLA (Service Level Agreement) is a time limit set for each step of the device application process. It ensures applications are not left sitting unattended — every stage has a deadline so applicants get a decision within a reasonable time.',
+        a: 'An SLA (Service Level Agreement) is a time limit set for each step of the indigent registration process. It ensures applications are not left sitting unattended — every stage has a deadline so applicants get a decision within a reasonable time.',
     },
     {
-        q: 'What are the 3 stages and their limits?',
-        a: 'Stage 1 — Manager Review (3 days): After a client submits an application, the assigned Manager has 3 calendar days to approve or reject it.\n\nStage 2 — Finance Review (5 days): After the Manager approves, the Finance team has 5 days to check the budget and sign off.\n\nStage 3 — Order Placement (2 days): After Finance approves, the Admin has 2 days to place the device order with MTN.',
+        q: 'What are the stages and their limits?',
+        a: 'Stage 1 — Intake Review (3 days): After an applicant submits an application, the assigned Intake Clerk has 3 calendar days to approve or reject it.\n\nStage 2 — Assessment Review (5 days): After the Intake Clerk approves, the Assessment Officer has 5 days to complete the means-test assessment and sign off.',
     },
     {
         q: 'What does "Approaching" mean?',
-        a: 'When 80% of the SLA time has elapsed without action, the status turns Approaching (amber). For example, if the Manager SLA is 3 days, the application turns Approaching after 2.4 days. This is an early warning — action should be taken before a breach occurs.',
+        a: 'When 80% of the SLA time has elapsed without action, the status turns Approaching (amber). For example, if the Intake SLA is 3 days, the application turns Approaching after 2.4 days. This is an early warning — action should be taken before a breach occurs.',
     },
     {
         q: 'What does "Breached" mean?',
@@ -68,7 +67,7 @@ const SLA_HELP = [
     },
     {
         q: 'Why did an application breach?',
-        a: 'Breaches happen when the responsible person (Manager, Finance, or Admin) did not act within the deadline. Click any application row to see its full stage-by-stage timeline, the exact days spent at each stage, and the breach reason with the number of days over the limit.',
+        a: 'Breaches happen when the responsible person (Intake Clerk or Assessment Officer) did not act within the deadline. Click any application row to see its full stage-by-stage timeline, the exact days spent at each stage, and the breach reason with the number of days over the limit.',
     },
     {
         q: 'How is compliance % calculated?',
@@ -230,10 +229,6 @@ function AppRow({ app, idx, onSelect }) {
                 </Box>
             </TableCell>
             <TableCell sx={{ py: 1.5 }}>
-                <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: T.text }}>{app.device_name}</Typography>
-                <Typography sx={{ fontSize: '0.67rem', color: T.muted }}>R{parseFloat(app.monthly_cost || 0).toFixed(0)}/mo</Typography>
-            </TableCell>
-            <TableCell sx={{ py: 1.5 }}>
                 <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1, py: 0.35, borderRadius: '7px', bgcolor: (SLA_CONFIG[app.stage_name] || {}).soft || T.accentSoft }}>
                     <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: stageColor }} />
                     <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: stageColor }}>{app.stage_name}</Typography>
@@ -381,7 +376,6 @@ function SlaDetailDrawer({ appId, onClose }) {
 
     const app    = detail?.application;
     const stages = detail?.stages || [];
-    const order  = detail?.order;
 
     const totalDays   = detail?.total_days ?? 0;
     const anyBreached = stages.some(s => s.sla_status === 'breached');
@@ -432,9 +426,6 @@ function SlaDetailDrawer({ appId, onClose }) {
                             <Divider sx={{ borderColor: T.border, mb: 1.5 }} />
                             <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
                                 {[
-                                    { label: 'Device',    value: app.device_name },
-                                    { label: 'Plan',      value: app.plan_name },
-                                    { label: 'Cost',      value: `R${parseFloat(app.monthly_cost || 0).toFixed(0)}/mo` },
                                     { label: 'Submitted', value: fmtDate(app.submission_date) },
                                     { label: 'Status',    value: app.application_status },
                                     { label: 'Total age', value: `${totalDays.toFixed(1)} days` },
@@ -467,24 +458,8 @@ function SlaDetailDrawer({ appId, onClose }) {
 
                         <Box>
                             {stages.map((stage, i) => (
-                                <StageTimelineItem key={stage.stage} stage={stage} isLast={i === stages.length - 1 && !order} />
+                                <StageTimelineItem key={stage.stage} stage={stage} isLast={i === stages.length - 1} />
                             ))}
-
-                            {/* Order node */}
-                            {order && (
-                                <Box sx={{ display: 'flex', gap: 1.5, mt: stages.length ? 3 : 0 }}>
-                                    <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: T.greenSoft, border: `2px solid ${T.green}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                        <OkIcon sx={{ fontSize: 14, color: T.green }} />
-                                    </Box>
-                                    <Box sx={{ flex: 1 }}>
-                                        <Typography sx={{ fontSize: '0.84rem', fontWeight: 700, color: T.text, mb: 0.4 }}>Order Placed</Typography>
-                                        <Typography sx={{ fontSize: '0.72rem', color: T.muted }}>Order #{order.order_id} · {order.order_status} · {fmtDate(order.order_date)}</Typography>
-                                        <Box sx={{ mt: 1, p: 1.2, borderRadius: '10px', bgcolor: T.greenSoft }}>
-                                            <Typography sx={{ fontSize: '0.72rem', color: T.green, fontWeight: 600 }}>✓ Application fully processed and order placed.</Typography>
-                                        </Box>
-                                    </Box>
-                                </Box>
-                            )}
                         </Box>
 
                         {/* Total journey */}
@@ -537,10 +512,9 @@ function SlaHelpPanel() {
                     {/* Quick-reference chips */}
                     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2.5 }}>
                         {[
-                            { label: 'Manager Review: 3 days',  color: T.purple, soft: T.purpleSoft },
-                            { label: 'Finance Review: 5 days',  color: T.accent, soft: T.accentSoft },
-                            { label: 'Order Placement: 2 days', color: T.amber,  soft: T.amberSoft  },
-                            { label: 'Warning at 80% elapsed',  color: T.rose,   soft: T.roseSoft   },
+                            { label: 'Intake Review: 3 days',     color: T.purple, soft: T.purpleSoft },
+                            { label: 'Assessment Review: 5 days', color: T.accent, soft: T.accentSoft },
+                            { label: 'Warning at 80% elapsed',    color: T.rose,   soft: T.roseSoft   },
                         ].map(({ label, color, soft }) => (
                             <Box key={label} sx={{ px: 1.4, py: 0.5, borderRadius: '8px', bgcolor: soft, border: `1px solid ${color}28` }}>
                                 <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color }}>{label}</Typography>
@@ -551,13 +525,11 @@ function SlaHelpPanel() {
                     {/* Flow diagram */}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2.5, flexWrap: 'wrap' }}>
                         {[
-                            { label: 'Client submits', color: T.muted,   soft: T.bg       },
+                            { label: 'Applicant submits', color: T.muted,   soft: T.bg       },
                             null,
-                            { label: 'Manager reviews', sublabel: '≤ 3 days', color: T.purple, soft: T.purpleSoft },
+                            { label: 'Intake reviews',     sublabel: '≤ 3 days', color: T.purple, soft: T.purpleSoft },
                             null,
-                            { label: 'Finance reviews', sublabel: '≤ 5 days', color: T.accent, soft: T.accentSoft },
-                            null,
-                            { label: 'Admin orders',    sublabel: '≤ 2 days', color: T.amber,  soft: T.amberSoft  },
+                            { label: 'Assessment reviews', sublabel: '≤ 5 days', color: T.accent, soft: T.accentSoft },
                             null,
                             { label: 'Done ✓',          color: T.green,  soft: T.greenSoft },
                         ].map((step, i) =>
@@ -750,7 +722,7 @@ export default function SLAMonitor() {
                     </Grid>
                 ) : (
                     stages.map(stage => (
-                        <Grid item xs={12} sm={4} key={stage.application_status}>
+                        <Grid item xs={12} sm={6} key={stage.application_status}>
                             <StageCard stage={stage} />
                         </Grid>
                     ))
@@ -779,9 +751,8 @@ export default function SLAMonitor() {
                         <InputLabel sx={{ fontSize: '0.78rem' }}>Stage</InputLabel>
                         <Select value={stageFilter} label="Stage" onChange={e => setStageFilter(e.target.value)} sx={{ fontSize: '0.78rem', bgcolor: T.surface }}>
                             <MenuItem value="">All stages</MenuItem>
-                            <MenuItem value="Pending">Manager Review</MenuItem>
-                            <MenuItem value="Pending_Finance">Finance Review</MenuItem>
-                            <MenuItem value="Approved">Order Placement</MenuItem>
+                            <MenuItem value="Pending">Intake Review</MenuItem>
+                            <MenuItem value="Pending_Assessment">Assessment Review</MenuItem>
                         </Select>
                     </FormControl>
                 </Box>
@@ -792,7 +763,7 @@ export default function SLAMonitor() {
                     <Table size="small">
                         <TableHead>
                             <TableRow sx={{ bgcolor: T.bg }}>
-                                {['#', 'Applicant', 'Device', 'Stage', 'Days in Stage', 'Countdown', 'SLA Usage', 'Status'].map(h => (
+                                {['#', 'Applicant', 'Stage', 'Days in Stage', 'Countdown', 'SLA Usage', 'Status'].map(h => (
                                     <TableCell key={h} sx={{ fontSize: '0.68rem', fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.8, py: 1.5, pl: h === '#' ? 2 : undefined, borderBottom: `2px solid ${T.border}` }}>
                                         {h}
                                     </TableCell>
@@ -801,10 +772,10 @@ export default function SLAMonitor() {
                         </TableHead>
                         <TableBody>
                             {appsLoading ? (
-                                <TableRow><TableCell colSpan={8} sx={{ textAlign: 'center', py: 6 }}><CircularProgress size={24} sx={{ color: T.accent }} /></TableCell></TableRow>
+                                <TableRow><TableCell colSpan={7} sx={{ textAlign: 'center', py: 6 }}><CircularProgress size={24} sx={{ color: T.accent }} /></TableCell></TableRow>
                             ) : applications.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={8} sx={{ textAlign: 'center', py: 6 }}>
+                                    <TableCell colSpan={7} sx={{ textAlign: 'center', py: 6 }}>
                                         <OkIcon sx={{ fontSize: 40, color: T.green, mb: 1, display: 'block', mx: 'auto' }} />
                                         <Typography sx={{ fontWeight: 600, color: T.text, mb: 0.5 }}>All clear</Typography>
                                         <Typography sx={{ fontSize: '0.8rem', color: T.muted }}>No applications match the current filter.</Typography>

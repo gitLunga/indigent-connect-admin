@@ -132,7 +132,7 @@ function AuditLogsTab() {
                     <TextField select fullWidth size="small" label="Entity Type" value={filters.entity_type}
                         onChange={e => setFilters(f => ({ ...f, entity_type: e.target.value }))}>
                         <MenuItem value="">All</MenuItem>
-                        {['application','client_user','operational_user','device_return','approval_delegation','department_budget'].map(t => (
+                        {['application','applicant','operational_user','approval_delegation','department_budget'].map(t => (
                             <MenuItem key={t} value={t}>{t}</MenuItem>
                         ))}
                     </TextField>
@@ -141,9 +141,9 @@ function AuditLogsTab() {
                     <TextField select fullWidth size="small" label="Actor Type" value={filters.actor_type}
                         onChange={e => setFilters(f => ({ ...f, actor_type: e.target.value }))}>
                         <MenuItem value="">All</MenuItem>
-                        <MenuItem value="operational_user">Operational</MenuItem>
-                        <MenuItem value="client_user">Client</MenuItem>
-                        <MenuItem value="system">System</MenuItem>
+                        <MenuItem value="Operational">Operational</MenuItem>
+                        <MenuItem value="Applicant">Applicant</MenuItem>
+                        <MenuItem value="System">System</MenuItem>
                     </TextField>
                 </Grid>
                 <Grid item xs={6} sm={2}>

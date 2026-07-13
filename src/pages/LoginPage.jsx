@@ -141,8 +141,8 @@ const LoginPage = () => {
                 return;
             }
 
-            const route = user.user_role === 'Manager' ? '/manager/dashboard'
-                : user.user_role === 'Finance'  ? '/finance/dashboard'
+            const route = user.user_role === 'Intake_Clerk' ? '/intake/dashboard'
+                : user.user_role === 'Assessment_Officer'  ? '/assessment/dashboard'
                     : '/dashboard';
 
             success(msg, 'Login Successful');

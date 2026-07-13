@@ -77,13 +77,13 @@ const Navbar = () => {
                                 letterSpacing: '-0.2px', lineHeight: 1.2,
                                 fontFamily: 'Plus Jakarta Sans, sans-serif',
                             }}>
-                                Judicial Admin
+                                IndigentConnect
                             </Typography>
                             <Typography sx={{
                                 fontSize: '0.62rem', color: T.muted, letterSpacing: 0.3,
                                 fontFamily: 'Plus Jakarta Sans, sans-serif',
                             }}>
-                                Management System
+                                Admin Portal
                             </Typography>
                         </Box>
                     </Box>
