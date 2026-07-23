@@ -11,14 +11,24 @@ import {
 } from '@mui/icons-material';
 import Navbar from '../components/Navigation/Navbar';
 
+/* ── Red-themed Design Tokens ── */
 const T = {
-    bg: '#F8F9FC', surface: '#FFFFFF', border: '#E8ECF4',
-    text: '#0F1F3D', muted: '#6B7A99',
-    accent: '#1E4FD8', accentSoft: '#EBF0FF',
-    green: '#059669', greenSoft: '#D1FAE5',
-    amber: '#D97706', amberSoft: '#FEF3C7',
-    rose: '#DC2626', roseSoft: '#FEE2E2',
-    purple: '#7C3AED', purpleSoft: '#EDE9FE',
+    bg: '#0F172A',
+    surface: '#FFFFFF',
+    border: '#E8ECF4',
+    text: '#0F1F3D',
+    muted: '#6B7A99',
+    accent: '#E30613',        // Main red
+    accentDark: '#B71C1C',
+    accentSoft: '#FFEBEE',
+    green: '#059669',
+    greenSoft: '#D1FAE5',
+    amber: '#D97706',
+    amberSoft: '#FEF3C7',
+    rose: '#DC2626',
+    roseSoft: '#FEE2E2',
+    purple: '#7C3AED',
+    purpleSoft: '#EDE9FE',
 };
 
 const TITLES = [
@@ -30,58 +40,56 @@ const TITLES = [
     {value: 'Prof', label: 'Professor'},
 ];
 
-// Role cards shown to every registrant
 const USER_ROLES = [
     {
         value: 'Admin',
         label: 'Administrator',
         description: 'Full system access and management',
         Icon: AdminIcon,
-        color: T.rose,
-        soft: T.roseSoft,
+        color: T.accent,
+        soft: T.accentSoft,
     },
     {
         value: 'Intake_Clerk',
         label: 'Intake Clerk',
         description: 'Stage 1 approver — reviews new applications for completeness',
         Icon: IntakeIcon,
-        color: T.accent,
-        soft: T.accentSoft,
+        color: T.green,
+        soft: T.greenSoft,
     },
     {
         value: 'Assessment_Officer',
         label: 'Assessment Officer',
         description: 'Stage 2 approver — conducts the means-test assessment',
         Icon: AssessmentIcon,
-        color: T.green,
-        soft: T.greenSoft,
+        color: T.purple,
+        soft: T.purpleSoft,
     },
     {
         value: 'Supervisor',
         label: 'Supervisor',
         description: 'Oversight of intake and assessment queues',
         Icon: SupervisorIcon,
-        color: T.purple,
-        soft: T.purpleSoft,
+        color: T.rose,
+        soft: T.roseSoft,
     },
 ];
 
-/* ─── Sub-components (defined OUTSIDE to prevent remount on every keystroke) ── */
-
+/* ─── Sub-components ── */
 const FieldLabel = ({text, required}) => (
     <Typography sx={{
         fontSize: '0.7rem', fontWeight: 700, color: T.muted,
         textTransform: 'uppercase', letterSpacing: 0.8, mb: 0.8,
         fontFamily: 'Plus Jakarta Sans, sans-serif'
     }}>
-        {text}{required && <span style={{color: T.rose}}> *</span>}
+        {text}{required && <span style={{color: T.accent}}> *</span>}
     </Typography>
 );
 
 const FieldError = ({msg}) =>
     msg ? <Typography sx={{
         fontSize: '0.7rem',
-        color: T.rose,
+        color: T.accent,
         mt: 0.5,
         ml: 0.2,
         fontFamily: 'Plus Jakarta Sans, sans-serif'
@@ -96,7 +104,7 @@ const ModernInput = ({label, placeholder, value, onChange, onBlur, type = 'text'
             <Box sx={{
                 display: 'flex', alignItems: 'center', gap: 1.2,
                 px: 1.6, py: 1.1,
-                border: `1.5px solid ${error ? T.rose : focused ? T.accent : T.border}`,
+                border: `1.5px solid ${error ? T.accent : focused ? T.accent : T.border}`,
                 borderRadius: '10px', bgcolor: T.surface,
                 transition: 'border-color 0.18s',
             }}>
@@ -105,10 +113,7 @@ const ModernInput = ({label, placeholder, value, onChange, onBlur, type = 'text'
                     type={type}
                     value={value}
                     onChange={onChange}
-                    onBlur={(e) => {
-                        setFocused(false);
-                        onBlur?.(e);
-                    }}
+                    onBlur={(e) => { setFocused(false); onBlur?.(e); }}
                     onFocus={() => setFocused(true)}
                     placeholder={placeholder}
                     disabled={disabled}
@@ -132,7 +137,7 @@ const PasswordInput = ({label, value, onChange, onBlur, error, showPassword, onT
             <Box sx={{
                 display: 'flex', alignItems: 'center', gap: 1.2,
                 px: 1.6, py: 1.1,
-                border: `1.5px solid ${error ? T.rose : focused ? T.accent : T.border}`,
+                border: `1.5px solid ${error ? T.accent : focused ? T.accent : T.border}`,
                 borderRadius: '10px', bgcolor: T.surface, transition: 'border-color 0.18s',
             }}>
                 <LockIcon sx={{fontSize: 17, color: focused ? T.accent : T.muted, flexShrink: 0}}/>
@@ -140,10 +145,7 @@ const PasswordInput = ({label, value, onChange, onBlur, error, showPassword, onT
                     type={showPassword ? 'text' : 'password'}
                     value={value}
                     onChange={onChange}
-                    onBlur={(e) => {
-                        setFocused(false);
-                        onBlur?.(e);
-                    }}
+                    onBlur={(e) => { setFocused(false); onBlur?.(e); }}
                     onFocus={() => setFocused(true)}
                     placeholder="Enter password"
                     disabled={disabled}
@@ -153,16 +155,8 @@ const PasswordInput = ({label, value, onChange, onBlur, error, showPassword, onT
                     }}
                 />
                 <Box component="button" type="button" onClick={onToggleVisibility} disabled={disabled}
-                     sx={{
-                         border: 'none',
-                         bgcolor: 'transparent',
-                         cursor: 'pointer',
-                         p: 0,
-                         display: 'flex',
-                         alignItems: 'center'
-                     }}>
-                    {showPassword
-                        ? <VisibilityOffIcon sx={{fontSize: 17, color: T.muted}}/>
+                     sx={{ border: 'none', bgcolor: 'transparent', cursor: 'pointer', p: 0, display: 'flex', alignItems: 'center' }}>
+                    {showPassword ? <VisibilityOffIcon sx={{fontSize: 17, color: T.muted}}/>
                         : <VisibilityIcon sx={{fontSize: 17, color: T.muted}}/>}
                 </Box>
             </Box>
@@ -180,7 +174,7 @@ const SelectInput = ({label, value, placeholder, onSelect, options, error, disab
             <Box component="button" type="button" onClick={() => !disabled && setOpen(o => !o)} disabled={disabled}
                  sx={{
                      width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                     px: 1.6, py: 1.1, border: `1.5px solid ${error ? T.rose : open ? T.accent : T.border}`,
+                     px: 1.6, py: 1.1, border: `1.5px solid ${error ? T.accent : open ? T.accent : T.border}`,
                      borderRadius: '10px', bgcolor: T.surface, cursor: disabled ? 'not-allowed' : 'pointer',
                      fontFamily: 'Plus Jakarta Sans, sans-serif', transition: 'border-color 0.18s',
                  }}>
@@ -188,8 +182,7 @@ const SelectInput = ({label, value, placeholder, onSelect, options, error, disab
                     {selected ? selected.label : placeholder}
                 </Typography>
                 <ExpandMoreIcon sx={{
-                    fontSize: 18,
-                    color: T.muted,
+                    fontSize: 18, color: T.muted,
                     transform: open ? 'rotate(180deg)' : 'none',
                     transition: 'transform 0.2s'
                 }}/>
@@ -198,37 +191,19 @@ const SelectInput = ({label, value, placeholder, onSelect, options, error, disab
                 <>
                     <Box onClick={() => setOpen(false)} sx={{position: 'fixed', inset: 0, zIndex: 998}}/>
                     <Box sx={{
-                        position: 'absolute',
-                        top: '100%',
-                        left: 0,
-                        right: 0,
-                        mt: 0.5,
-                        bgcolor: T.surface,
-                        border: `1px solid ${T.border}`,
-                        borderRadius: '12px',
-                        boxShadow: '0 12px 32px rgba(15,31,61,0.12)',
-                        zIndex: 999,
-                        overflow: 'hidden'
+                        position: 'absolute', top: '100%', left: 0, right: 0, mt: 0.5,
+                        bgcolor: T.surface, border: `1px solid ${T.border}`, borderRadius: '12px',
+                        boxShadow: '0 12px 32px rgba(15,31,61,0.12)', zIndex: 999, overflow: 'hidden'
                     }}>
                         {options.map(opt => (
                             <Box key={opt.value} component="button" type="button"
-                                 onClick={() => {
-                                     onSelect(opt.value);
-                                     setOpen(false);
-                                 }}
+                                 onClick={() => { onSelect(opt.value); setOpen(false); }}
                                  sx={{
-                                     width: '100%',
-                                     display: 'flex',
-                                     justifyContent: 'space-between',
-                                     alignItems: 'center',
-                                     px: 2,
-                                     py: 1.1,
-                                     border: 'none',
-                                     cursor: 'pointer',
+                                     width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                                     px: 2, py: 1.1, border: 'none', cursor: 'pointer',
                                      bgcolor: value === opt.value ? T.accentSoft : 'transparent',
                                      fontFamily: 'Plus Jakarta Sans, sans-serif',
                                      '&:hover': {bgcolor: T.bg},
-                                     transition: 'background-color 0.1s'
                                  }}>
                                 <Typography sx={{
                                     fontSize: '0.85rem',
@@ -298,7 +273,6 @@ const RegisterPage = () => {
     const handleRegister = async (e) => {
         e?.preventDefault();
 
-        // Validate all fields
         const newErrors = {};
         ['title', 'firstName', 'lastName', 'email', 'password', 'confirmPassword'].forEach(k => {
             const err = validateField(k, formData[k]);
@@ -317,7 +291,7 @@ const RegisterPage = () => {
                 first_name: formData.firstName,
                 last_name: formData.lastName,
                 email: formData.email,
-                user_role: formData.userRole,   // 'Admin', 'Intake_Clerk', 'Assessment_Officer', or 'Supervisor'
+                user_role: formData.userRole,
                 password: formData.password,
             });
             if (response.data.success) {
@@ -348,62 +322,48 @@ const RegisterPage = () => {
                     overflow: 'hidden', boxShadow: '0 8px 32px rgba(15,31,61,0.08)',
                     animation: 'fadeUp 0.45s ease-out'
                 }}>
-                    <Box sx={{height: 4, bgcolor: T.accent}}/>
+                    {/* Red top accent bar */}
+                    <Box sx={{height: 5, bgcolor: T.accent}}/>
 
                     <Box sx={{p: {xs: 3, md: 4}}}>
                         {/* Header */}
                         <Box sx={{mb: 3.5, textAlign: 'center'}}>
                             <Box sx={{
-                                width: 50, height: 50, borderRadius: '14px', bgcolor: T.accentSoft,
+                                width: 56, height: 56, borderRadius: '14px', bgcolor: T.accentSoft,
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                mx: 'auto', mb: 1.5
+                                mx: 'auto', mb: 2
                             }}>
-                                <PersonIcon sx={{fontSize: 24, color: T.accent}}/>
+                                <PersonIcon sx={{fontSize: 28, color: T.accent}}/>
                             </Box>
                             <Typography sx={{
-                                fontWeight: 800, fontSize: '1.35rem', color: T.text,
-                                letterSpacing: '-0.3px', mb: 0.5, fontFamily: 'Plus Jakarta Sans, sans-serif'
+                                fontWeight: 800, fontSize: '1.4rem', color: T.text,
+                                letterSpacing: '-0.4px', mb: 0.5
                             }}>
                                 Operational Registration
                             </Typography>
-                            <Typography
-                                sx={{fontSize: '0.83rem', color: T.muted, fontFamily: 'Plus Jakarta Sans, sans-serif'}}>
-                                Create your staff account to access the system
+                            <Typography sx={{fontSize: '0.85rem', color: T.muted}}>
+                                Create your staff account to access the Indigent Register system
                             </Typography>
                         </Box>
 
-                        {/* Form-level error */}
                         {errors._form && (
                             <Box sx={{
-                                mb: 2.5,
-                                p: 1.8,
-                                borderRadius: '10px',
-                                bgcolor: T.roseSoft,
-                                border: `1px solid ${T.rose}22`
+                                mb: 3, p: 2, borderRadius: '10px',
+                                bgcolor: T.roseSoft, border: `1px solid ${T.accent}22`
                             }}>
-                                <Typography sx={{
-                                    fontSize: '0.8rem',
-                                    color: T.rose,
-                                    fontWeight: 600,
-                                    fontFamily: 'Plus Jakarta Sans, sans-serif'
-                                }}>
+                                <Typography sx={{fontSize: '0.82rem', color: T.accent, fontWeight: 600}}>
                                     {errors._form}
                                 </Typography>
                             </Box>
                         )}
 
                         <Box component="form" onSubmit={handleRegister} noValidate>
-                            {/* Title */}
                             <SelectInput
                                 label="Title" value={formData.title} placeholder="Select your title"
-                                onSelect={v => {
-                                    setFormData(prev => ({...prev, title: v}));
-                                    setErrors(prev => ({...prev, title: ''}));
-                                }}
+                                onSelect={v => setFormData(prev => ({...prev, title: v}))}
                                 disabled={loading} options={TITLES} error={errors.title}
                             />
 
-                            {/* First + Last name */}
                             <Box sx={{display: 'flex', gap: 1.5, flexWrap: {xs: 'wrap', sm: 'nowrap'}}}>
                                 <Box sx={{flex: 1}}>
                                     <ModernInput label="First Name" placeholder="First name" value={formData.firstName}
@@ -419,66 +379,52 @@ const RegisterPage = () => {
                                 </Box>
                             </Box>
 
-                            {/* Email */}
                             <ModernInput label="Email Address" placeholder="Enter your work email" type="email"
                                          value={formData.email} icon={EmailIcon}
                                          onChange={handleFieldChange('email')} onBlur={handleBlur('email')}
                                          disabled={loading} error={errors.email}/>
 
-                            {/* ── Role Cards ───────────────────────────────── */}
-                            <Box sx={{mb: 2.5}}>
+                            {/* Role Selection */}
+                            <Box sx={{mb: 3}}>
                                 <FieldLabel text="User Role" required/>
-                                <Box sx={{display: 'flex', flexDirection: 'column', gap: 1}}>
+                                <Box sx={{display: 'flex', flexDirection: 'column', gap: 1.5}}>
                                     {USER_ROLES.map(role => {
                                         const selected = formData.userRole === role.value;
                                         return (
-                                            <Box key={role.value}>
-                                                {/* Role card */}
-                                                <Box component="button" type="button"
-                                                     onClick={() => !loading && setFormData(prev => ({
-                                                         ...prev,
-                                                         userRole: role.value,
-                                                     }))}
-                                                     disabled={loading}
-                                                     sx={{
-                                                         display: 'flex', alignItems: 'center', gap: 1.5,
-                                                         width: '100%', textAlign: 'left', p: 1.6,
-                                                         borderRadius: '12px',
-                                                         cursor: loading ? 'not-allowed' : 'pointer',
-                                                         border: `2px solid ${selected ? role.color : T.border}`,
-                                                         bgcolor: selected ? role.soft : T.bg,
-                                                         transition: 'all 0.16s ease',
-                                                         '&:hover': {borderColor: role.color, bgcolor: role.soft},
-                                                     }}>
-                                                    <Box sx={{
-                                                        width: 36, height: 36, borderRadius: '10px',
-                                                        bgcolor: selected ? role.color : T.border,
-                                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                        flexShrink: 0, transition: 'background-color 0.16s'
-                                                    }}>
-                                                        <role.Icon
-                                                            sx={{fontSize: 18, color: selected ? '#fff' : T.muted}}/>
-                                                    </Box>
-                                                    <Box sx={{flex: 1}}>
-                                                        <Typography sx={{
-                                                            fontWeight: 700, fontSize: '0.85rem',
-                                                            color: selected ? role.color : T.text,
-                                                            lineHeight: 1.3, fontFamily: 'Plus Jakarta Sans, sans-serif'
-                                                        }}>{role.label}</Typography>
-                                                        <Typography sx={{
-                                                            fontSize: '0.72rem', color: T.muted,
-                                                            lineHeight: 1.4, fontFamily: 'Plus Jakarta Sans, sans-serif'
-                                                        }}>{role.description}</Typography>
-                                                    </Box>
-                                                    <Box sx={{
-                                                        width: 18, height: 18, borderRadius: '50%',
-                                                        border: `2px solid ${selected ? role.color : T.border}`,
-                                                        bgcolor: selected ? role.color : 'transparent',
-                                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                        flexShrink: 0, transition: 'all 0.15s'
-                                                    }}>
-                                                        {selected && <CheckIcon sx={{fontSize: 11, color: '#fff'}}/>}
-                                                    </Box>
+                                            <Box key={role.value} component="button" type="button"
+                                                 onClick={() => !loading && setFormData(prev => ({...prev, userRole: role.value}))}
+                                                 disabled={loading}
+                                                 sx={{
+                                                     display: 'flex', alignItems: 'center', gap: 2,
+                                                     width: '100%', textAlign: 'left', p: 2,
+                                                     borderRadius: '12px', cursor: loading ? 'not-allowed' : 'pointer',
+                                                     border: `2px solid ${selected ? role.color : T.border}`,
+                                                     bgcolor: selected ? role.soft : T.surface,
+                                                     transition: 'all 0.2s ease',
+                                                     '&:hover': { borderColor: role.color, bgcolor: role.soft },
+                                                 }}>
+                                                <Box sx={{
+                                                    width: 42, height: 42, borderRadius: '10px',
+                                                    bgcolor: selected ? role.color : T.border,
+                                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                }}>
+                                                    <role.Icon sx={{fontSize: 20, color: selected ? '#fff' : T.muted}}/>
+                                                </Box>
+                                                <Box sx={{flex: 1}}>
+                                                    <Typography sx={{fontWeight: 700, color: selected ? role.color : T.text}}>
+                                                        {role.label}
+                                                    </Typography>
+                                                    <Typography sx={{fontSize: '0.75rem', color: T.muted, lineHeight: 1.4}}>
+                                                        {role.description}
+                                                    </Typography>
+                                                </Box>
+                                                <Box sx={{
+                                                    width: 20, height: 20, borderRadius: '50%',
+                                                    border: `2px solid ${selected ? role.color : T.border}`,
+                                                    bgcolor: selected ? role.color : 'transparent',
+                                                    display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                                }}>
+                                                    {selected && <CheckIcon sx={{fontSize: 12, color: '#fff'}}/>}
                                                 </Box>
                                             </Box>
                                         );
@@ -486,7 +432,6 @@ const RegisterPage = () => {
                                 </Box>
                             </Box>
 
-                            {/* Passwords */}
                             <PasswordInput label="Password" value={formData.password}
                                            onChange={handleFieldChange('password')} onBlur={handleBlur('password')}
                                            error={errors.password} showPassword={showPassword}
@@ -500,36 +445,28 @@ const RegisterPage = () => {
                                            onToggleVisibility={() => setShowConfirmPassword(!showConfirmPassword)}
                                            disabled={loading}/>
 
-                            {/* Submit */}
                             <Box component="button" type="submit" disabled={loading}
                                  sx={{
-                                     width: '100%', mt: 1, py: 1.4, border: 'none',
+                                     width: '100%', mt: 2, py: 1.6, border: 'none',
                                      borderRadius: '12px', cursor: loading ? 'not-allowed' : 'pointer',
-                                     fontFamily: 'Plus Jakarta Sans, sans-serif', fontWeight: 700, fontSize: '0.9rem',
+                                     fontWeight: 700, fontSize: '0.95rem',
                                      bgcolor: loading ? T.border : T.accent,
                                      color: loading ? T.muted : '#fff',
-                                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1,
-                                     boxShadow: loading ? 'none' : `0 4px 14px ${T.accent}44`,
+                                     boxShadow: loading ? 'none' : `0 6px 20px ${T.accent}40`,
                                      transition: 'all 0.2s ease',
-                                     '&:hover': {bgcolor: loading ? T.border : '#1641B8'}
+                                     '&:hover': { bgcolor: loading ? T.border : T.accentDark }
                                  }}>
-                                {loading
-                                    ? <><CircularProgress size={16} sx={{color: T.muted}}/> Creating Account…</>
-                                    : 'Create Staff Account'}
+                                {loading ? (
+                                    <><CircularProgress size={18} sx={{color: '#fff', mr: 1}}/> Creating Account…</>
+                                ) : 'Create Staff Account'}
                             </Box>
 
                             <Typography sx={{
-                                textAlign: 'center', mt: 2.5, fontSize: '0.82rem',
-                                color: T.muted, fontFamily: 'Plus Jakarta Sans, sans-serif'
+                                textAlign: 'center', mt: 3, fontSize: '0.83rem', color: T.muted
                             }}>
                                 Already have an account?{' '}
                                 <Box component={Link} to="/login"
-                                     sx={{
-                                         color: T.accent,
-                                         fontWeight: 700,
-                                         textDecoration: 'none',
-                                         '&:hover': {textDecoration: 'underline'}
-                                     }}>
+                                     sx={{ color: T.accent, fontWeight: 700, textDecoration: 'none' }}>
                                     Sign In
                                 </Box>
                             </Typography>

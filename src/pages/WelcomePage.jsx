@@ -12,14 +12,22 @@ import {
 // import logoImage from '../assets/logo.png';
 import Navbar from '../components/Navigation/Navbar';
 
-/* ── Design tokens ── */
+/* ── Design tokens (red-themed to match screenshot) ── */
 const T = {
-    bg: '#F8F9FC', surface: '#FFFFFF', border: '#E8ECF4',
-    text: '#0F1F3D', muted: '#6B7A99',
-    accent: '#1E4FD8', accentSoft: '#EBF0FF',
-    green: '#059669', greenSoft: '#D1FAE5',
-    amber: '#D97706', amberSoft: '#FEF3C7',
-    purple: '#7C3AED', purpleSoft: '#EDE9FE',
+    bg: '#F8F9FC',
+    surface: '#FFFFFF',
+    border: '#E8ECF4',
+    text: '#0F1F3D',
+    muted: '#6B7A99',
+    accent: '#E30613',        // Primary red
+    accentDark: '#B71C1C',    // Darker red for gradient
+    accentSoft: '#FFEBEE',
+    green: '#059669',
+    greenSoft: '#D1FAE5',
+    amber: '#D97706',
+    amberSoft: '#FEF3C7',
+    purple: '#7C3AED',
+    purpleSoft: '#EDE9FE',
 };
 
 const FEATURES = [
@@ -49,174 +57,126 @@ const BULLETS = [
 
 /* ══════════════════════════════════════════════════════════ */
 const WelcomePage = () => {
-
     return (
         <Box sx={{ minHeight: '100vh', bgcolor: T.bg, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
             <style>{`
                 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
-                @keyframes fadeUp  { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+                @keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
                 @keyframes dotPulse { 0%,100%{ transform:scale(1); opacity:1; } 50%{ transform:scale(1.5); opacity:0.6; } }
             `}</style>
-
             <Navbar />
 
-            {/* ══ Hero ══ */}
-            <Box sx={{ bgcolor: T.surface, borderBottom: `1px solid ${T.border}` }}>
-                <Container maxWidth="lg" sx={{ py: { xs: 6, md: 9 } }}>
-                    <Grid container spacing={5} alignItems="center">
+            {/* ══ Hero (Red gradient to match screenshot) ══ */}
+            <Box sx={{
+                background: 'linear-gradient(135deg, #E30613 0%, #B71C1C 100%)',
+                color: '#fff',
+                position: 'relative',
+                overflow: 'hidden'
+            }}>
+                <Container maxWidth="lg" sx={{ py: { xs: 8, md: 12 } }}>
+                    <Box sx={{ maxWidth: '720px', mx: 'auto', textAlign: 'center' }}>
+                        {/* Badge */}
+                        <Box sx={{
+                            display: 'inline-flex', alignItems: 'center', gap: 1,
+                            px: 2.5, py: 0.8, borderRadius: '30px',
+                            bgcolor: 'rgba(255,255,255,0.15)', mb: 3,
+                            border: '1px solid rgba(255,255,255,0.3)',
+                        }}>
+                            <MunicipalIcon sx={{ fontSize: 18, color: '#fff' }} />
+                            <Typography sx={{
+                                fontSize: '0.8rem', fontWeight: 700, letterSpacing: 1,
+                                textTransform: 'uppercase',
+                            }}>
+                                Republic of South Africa
+                            </Typography>
+                        </Box>
 
-                        {/* Left — text */}
-                        <Grid item xs={12} md={6}>
-                            <Box sx={{ animation: 'fadeUp 0.5s ease-out' }}>
-                                {/* Badge */}
-                                <Box sx={{
-                                    display: 'inline-flex', alignItems: 'center', gap: 0.8,
-                                    px: 1.4, py: 0.6, borderRadius: '20px',
-                                    bgcolor: T.accentSoft, border: `1px solid ${T.accent}22`, mb: 2.5,
-                                }}>
-                                    <MunicipalIcon sx={{ fontSize: 12, color: T.accent }} />
-                                    <Typography sx={{
-                                        fontSize: '0.7rem', fontWeight: 700, color: T.accent,
-                                        letterSpacing: 0.8, textTransform: 'uppercase',
-                                        fontFamily: 'Plus Jakarta Sans, sans-serif',
-                                    }}>
-                                        Republic of South Africa
-                                    </Typography>
-                                </Box>
+                        <Typography sx={{
+                            fontWeight: 800,
+                            fontSize: { xs: '2.4rem', md: '3.2rem' },
+                            lineHeight: 1.1,
+                            mb: 3,
+                            fontFamily: 'Plus Jakarta Sans, sans-serif',
+                        }}>
+                            Indigent Administration Portal
+                        </Typography>
 
-                                <Typography sx={{
-                                    fontWeight: 800, color: T.text,
-                                    fontSize: { xs: '2rem', md: '2.6rem' },
-                                    letterSpacing: '-0.5px', lineHeight: 1.2, mb: 1.5,
-                                    fontFamily: 'Plus Jakarta Sans, sans-serif',
-                                }}>
-                                    IndigentConnect
-                                    <Box component="span" sx={{ color: T.accent }}> Admin</Box>
-                                </Typography>
+                        <Typography sx={{
+                            fontSize: '1.1rem',
+                            lineHeight: 1.6,
+                            maxWidth: 620,
+                            mx: 'auto',
+                            mb: 6,
+                            opacity: 0.95,
+                        }}>
+                            Your comprehensive solution for municipal indigent registration, applicant management and means-test assessment — built for the demands of modern local government.
+                        </Typography>
 
-                                <Typography sx={{
-                                    fontSize: '0.97rem', color: T.muted,
-                                    lineHeight: 1.75, mb: 3.5, maxWidth: 460,
-                                    fontFamily: 'Plus Jakarta Sans, sans-serif',
-                                }}>
-                                    Your comprehensive solution for municipal indigent registration, applicant management and means-test assessment — built for the demands of modern local government.
-                                </Typography>
+                        {/* Apply Button - White pill style */}
+                        <Box
+                            component={Link}
+                            to="/register"
+                            sx={{
+                                display: 'inline-block',
+                                px: 6,
+                                py: 1.8,
+                                borderRadius: '50px',
+                                bgcolor: '#fff',
+                                color: '#E30613',
+                                fontWeight: 700,
+                                fontSize: '1.05rem',
+                                textDecoration: 'none',
+                                boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
+                                transition: 'all 0.2s ease',
+                                '&:hover': {
+                                    transform: 'translateY(-3px)',
+                                    boxShadow: '0 15px 35px rgba(0,0,0,0.2)',
+                                }
+                            }}
+                        >
+                            Get Started
+                        </Box>
 
-                                {/* Bullet list */}
-                                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 4 }}>
-                                    {BULLETS.map(b => (
-                                        <Box key={b} sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                                            <CheckIcon sx={{ fontSize: 15, color: T.green, flexShrink: 0 }} />
-                                            <Typography sx={{
-                                                fontSize: '0.85rem', color: T.text,
-                                                fontFamily: 'Plus Jakarta Sans, sans-serif',
-                                            }}>
-                                                {b}
-                                            </Typography>
-                                        </Box>
-                                    ))}
-                                </Box>
-
-                                {/* CTAs */}
-                                <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-                                    <Box
-                                        component={Link} to="/register"
-                                        sx={{
-                                            textDecoration: 'none',
-                                            display: 'inline-flex', alignItems: 'center', gap: 0.8,
-                                            px: 3, py: 1.4, borderRadius: '12px',
-                                            bgcolor: T.accent, color: '#fff',
-                                            fontWeight: 700, fontSize: '0.9rem',
-                                            fontFamily: 'Plus Jakarta Sans, sans-serif',
-                                            boxShadow: `0 4px 14px ${T.accent}44`,
-                                            '&:hover': { bgcolor: '#1641B8' },
-                                            transition: 'background-color 0.15s ease',
-                                        }}
-                                    >
-                                        Get Started <ArrowIcon sx={{ fontSize: 16 }} />
-                                    </Box>
-                                    <Box
-                                        component={Link} to="/login"
-                                        sx={{
-                                            textDecoration: 'none',
-                                            display: 'inline-flex', alignItems: 'center',
-                                            px: 3, py: 1.4, borderRadius: '12px',
-                                            color: T.accent, fontWeight: 700, fontSize: '0.9rem',
-                                            fontFamily: 'Plus Jakarta Sans, sans-serif',
-                                            border: `1.5px solid ${T.border}`,
-                                            '&:hover': { bgcolor: T.accentSoft, borderColor: T.accent },
-                                            transition: 'all 0.15s ease',
-                                        }}
-                                    >
-                                        Sign In
-                                    </Box>
-                                </Box>
-                            </Box>
-                        </Grid>
-
-                        {/* Right — decorative stat panel */}
-                        <Grid item xs={12} md={6} sx={{ display: { xs: 'none', md: 'flex' }, justifyContent: 'center' }}>
-                            <Box sx={{ animation: 'fadeUp 0.55s ease-out 0.1s both' }}>
-                                <Box sx={{
-                                    width: 330, p: 3, borderRadius: '20px',
-                                    bgcolor: T.bg, border: `1px solid ${T.border}`,
-                                    boxShadow: '0 20px 60px rgba(15,31,61,0.09)',
-                                }}>
-                                    {/* Mini stat rows */}
-                                    {[
-                                        { label: 'Registered Applicants', value: '2,847',  color: T.accent, soft: T.accentSoft },
-                                        { label: 'Documents Verified',    value: '14,203', color: T.green,  soft: T.greenSoft  },
-                                        { label: 'Pending Assessments',   value: '38',     color: T.amber,  soft: T.amberSoft  },
-                                    ].map(({ label, value, color, soft }, i) => (
-                                        <Box key={label} sx={{
-                                            p: 2, mb: i < 2 ? 1.5 : 0,
-                                            borderRadius: '12px', bgcolor: T.surface,
-                                            border: `1px solid ${T.border}`,
-                                            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                                        }}>
-                                            <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: T.muted, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                                                {label}
-                                            </Typography>
-                                            <Box sx={{ px: 1.2, py: 0.4, borderRadius: '8px', bgcolor: soft }}>
-                                                <Typography sx={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.85rem', fontWeight: 700, color }}>
-                                                    {value}
-                                                </Typography>
-                                            </Box>
-                                        </Box>
-                                    ))}
-
-                                    {/* Status bar */}
-                                    <Box sx={{ mt: 2, pt: 2, borderTop: `1px solid ${T.border}`, display: 'flex', alignItems: 'center', gap: 1 }}>
-                                        <Box sx={{
-                                            width: 8, height: 8, borderRadius: '50%', bgcolor: T.green,
-                                            animation: 'dotPulse 1.8s ease-in-out infinite',
-                                        }} />
-                                        <Typography sx={{ fontSize: '0.74rem', color: T.muted, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                                            All systems operational
-                                        </Typography>
-                                    </Box>
-                                </Box>
-                            </Box>
-                        </Grid>
-                    </Grid>
+                        <Box
+                            component={Link}
+                            to="/login"
+                            sx={{
+                                display: 'inline-block',
+                                px: 6,
+                                py: 1.8,
+                                borderRadius: '50px',
+                                bgcolor: '#fff',
+                                color: '#E30613',
+                                fontWeight: 700,
+                                fontSize: '1.05rem',
+                                textDecoration: 'none',
+                                boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
+                                transition: 'all 0.2s ease',
+                                '&:hover': {
+                                    transform: 'translateY(-3px)',
+                                    boxShadow: '0 15px 35px rgba(0,0,0,0.2)',
+                                }
+                            }}
+                        >
+                            Login
+                        </Box>
+                    </Box>
                 </Container>
             </Box>
 
-            {/* ══ Features ══ */}
-            <Container maxWidth="lg" sx={{ py: { xs: 6, md: 8 } }}>
-                <Box sx={{ textAlign: 'center', mb: 5 }}>
+            {/* Keep original Features section but with red accents */}
+            <Container maxWidth="lg" sx={{ py: { xs: 6, md: 8 }, bgcolor: '#fff' }}>
+                <Box sx={{ textAlign: 'center', mb: 6 }}>
                     <Typography sx={{
                         fontWeight: 800, color: T.text, letterSpacing: '-0.3px', mb: 1,
                         fontSize: { xs: '1.5rem', md: '1.85rem' },
-                        fontFamily: 'Plus Jakarta Sans, sans-serif',
                     }}>
                         Everything you need to manage your system
                     </Typography>
-                    <Typography sx={{ fontSize: '0.9rem', color: T.muted, maxWidth: 480, mx: 'auto', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                    <Typography sx={{ fontSize: '0.9rem', color: T.muted, maxWidth: 480, mx: 'auto' }}>
                         Built specifically for municipal indigent registration with compliance, security and efficiency in mind.
                     </Typography>
                 </Box>
-
                 <Grid container spacing={2.5}>
                     {FEATURES.map(({ icon: Icon, color, soft, title, desc }, i) => (
                         <Grid item xs={12} md={4} key={title}>
@@ -224,30 +184,27 @@ const WelcomePage = () => {
                                 p: 3, borderRadius: '14px',
                                 bgcolor: T.surface, border: `1px solid ${T.border}`,
                                 height: '100%',
-                                animation: `fadeUp 0.45s ease-out ${i * 0.1}s both`,
                                 transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
                                 '&:hover': {
                                     transform: 'translateY(-4px)',
                                     boxShadow: '0 12px 32px rgba(15,31,61,0.09)',
-                                    borderColor: `${color}44`,
+                                    borderColor: `${T.accent}44`,
                                 },
                             }}>
                                 <Box sx={{
                                     width: 46, height: 46, borderRadius: '12px',
-                                    bgcolor: soft, display: 'flex',
+                                    bgcolor: T.accentSoft, display: 'flex',
                                     alignItems: 'center', justifyContent: 'center', mb: 2,
                                 }}>
-                                    <Icon sx={{ fontSize: 22, color }} />
+                                    <Icon sx={{ fontSize: 22, color: T.accent }} />
                                 </Box>
                                 <Typography sx={{
                                     fontWeight: 700, fontSize: '0.97rem', color: T.text, mb: 0.8,
-                                    fontFamily: 'Plus Jakarta Sans, sans-serif',
                                 }}>
                                     {title}
                                 </Typography>
                                 <Typography sx={{
                                     fontSize: '0.82rem', color: T.muted, lineHeight: 1.65,
-                                    fontFamily: 'Plus Jakarta Sans, sans-serif',
                                 }}>
                                     {desc}
                                 </Typography>
@@ -257,18 +214,17 @@ const WelcomePage = () => {
                 </Grid>
             </Container>
 
-            {/* ══ CTA banner ══ */}
+            {/* CTA Banner - Red theme */}
             <Box sx={{ bgcolor: T.accent, py: { xs: 5, md: 6 } }}>
                 <Container maxWidth="md">
                     <Box sx={{ textAlign: 'center' }}>
                         <Typography sx={{
                             fontWeight: 800, color: '#fff', letterSpacing: '-0.3px', mb: 1.2,
                             fontSize: { xs: '1.5rem', md: '2rem' },
-                            fontFamily: 'Plus Jakarta Sans, sans-serif',
                         }}>
                             Ready to get started?
                         </Typography>
-                        <Typography sx={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.72)', mb: 3.5, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                        <Typography sx={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.85)', mb: 3.5 }}>
                             Already have an account? Sign in, or register for system access.
                         </Typography>
                         <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -278,9 +234,7 @@ const WelcomePage = () => {
                                     textDecoration: 'none', px: 3, py: 1.3, borderRadius: '11px',
                                     bgcolor: '#fff', color: T.accent,
                                     fontWeight: 700, fontSize: '0.88rem',
-                                    fontFamily: 'Plus Jakarta Sans, sans-serif',
                                     '&:hover': { bgcolor: 'rgba(255,255,255,0.9)' },
-                                    transition: 'background-color 0.15s',
                                 }}
                             >
                                 Sign In
@@ -291,10 +245,8 @@ const WelcomePage = () => {
                                     textDecoration: 'none', px: 3, py: 1.3, borderRadius: '11px',
                                     bgcolor: 'transparent', color: '#fff',
                                     fontWeight: 700, fontSize: '0.88rem',
-                                    fontFamily: 'Plus Jakarta Sans, sans-serif',
                                     border: '1.5px solid rgba(255,255,255,0.4)',
                                     '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' },
-                                    transition: 'background-color 0.15s',
                                 }}
                             >
                                 Register
@@ -304,14 +256,14 @@ const WelcomePage = () => {
                 </Container>
             </Box>
 
-            {/* ══ Footer ══ */}
+            {/* Footer */}
             <Box sx={{ bgcolor: T.surface, borderTop: `1px solid ${T.border}`, py: 2.5 }}>
                 <Container maxWidth="lg">
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-                        <Typography sx={{ fontSize: '0.74rem', color: T.muted, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                        <Typography sx={{ fontSize: '0.74rem', color: T.muted }}>
                             © {new Date().getFullYear()} IndigentConnect — Municipal Registration System
                         </Typography>
-                        <Typography sx={{ fontSize: '0.74rem', color: T.muted, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                        <Typography sx={{ fontSize: '0.74rem', color: T.muted }}>
                             Authorized personnel only
                         </Typography>
                     </Box>

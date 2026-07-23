@@ -6,64 +6,18 @@ import {authAPI} from '../services/api';
 import {useToast} from '../hooks/useToast';
 import Navbar from '../components/Navigation/Navbar';
 
+/* ── Dark + Red Admin Theme ── */
 const T = {
-    bg: '#F8F9FC', surface: '#FFFFFF', border: '#E8ECF4',
-    text: '#0F1F3D', muted: '#6B7A99',
-    accent: '#1E4FD8', accentSoft: '#EBF0FF',
+    bg: '#0F172A',           // Dark navy background
+    surface: '#FFFFFF',
+    border: '#E2E8F0',
+    text: '#0F172A',
+    muted: '#64748B',
+    accent: '#E30613',       // Red primary
+    accentSoft: '#FFEBEE',
+    darkText: '#F1F5F9',
 };
 
-/* ─────────────────────────────────────────────────────────────
-   Sub-components OUTSIDE LoginPage — prevents unmount/remount
-   on every keystroke which causes focus loss
-───────────────────────────────────────────────────────────── */
-const FieldLabel = ({text}) => (
-    <Typography sx={{
-        fontSize: '0.7rem',
-        fontWeight: 700,
-        color: T.muted,
-        textTransform: 'uppercase',
-        letterSpacing: 0.8,
-        mb: 0.75,
-        fontFamily: 'Plus Jakarta Sans, sans-serif'
-    }}>
-        {text}
-    </Typography>
-);
-
-const InputRow = ({label, name, type, placeholder, icon: Icon, value, onChange, disabled, suffix}) => {
-    const [focused, setFocused] = useState(false);
-    return (
-        <Box sx={{mb: 2}}>
-            <FieldLabel text={label}/>
-            <Box sx={{
-                display: 'flex', alignItems: 'center', gap: 1, bgcolor: T.surface,
-                border: `1.5px solid ${focused ? T.accent : T.border}`,
-                borderRadius: '10px', px: 1.4, py: 0.9,
-                boxShadow: focused ? `0 0 0 3px ${T.accentSoft}` : 'none',
-                transition: 'all 0.2s ease',
-            }}>
-                {Icon && <Icon sx={{fontSize: 16, color: focused ? T.accent : T.muted, flexShrink: 0}}/>}
-                <input
-                    name={name} type={type || 'text'} placeholder={placeholder}
-                    value={value} onChange={onChange} disabled={disabled}
-                    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-                    style={{
-                        border: 'none',
-                        outline: 'none',
-                        background: 'transparent',
-                        flex: 1,
-                        fontFamily: 'Plus Jakarta Sans, sans-serif',
-                        fontSize: '0.87rem',
-                        color: T.text
-                    }}
-                />
-                {suffix}
-            </Box>
-        </Box>
-    );
-};
-
-/* ═══════════════════════════ MAIN PAGE ═══════════════════════════ */
 const LoginPage = () => {
     const navigate = useNavigate();
     const {success, error: toastError, warning} = useToast();
@@ -109,21 +63,21 @@ const LoginPage = () => {
             const responseData = response.data?.data || response.data;
             const { user, accessToken, refreshToken } = responseData;
 
-            if (accessToken)  localStorage.setItem('adminToken',        accessToken);
+            if (accessToken)  localStorage.setItem('adminToken', accessToken);
             if (refreshToken) localStorage.setItem('adminRefreshToken', refreshToken);
 
             localStorage.setItem('adminUser', JSON.stringify({
-                id:                   user.op_user_id || user.id,
-                op_user_id:           user.op_user_id,
-                first_name:           user.first_name,
-                last_name:            user.last_name,
-                name:                 user.name || `${user.first_name} ${user.last_name}`.trim(),
-                email:                user.email,
-                user_role:            user.user_role,
-                department_id:        user.department_id    || null,
-                is_super_admin:       user.is_super_admin   ?? false,
+                id: user.op_user_id || user.id,
+                op_user_id: user.op_user_id,
+                first_name: user.first_name,
+                last_name: user.last_name,
+                name: user.name || `${user.first_name} ${user.last_name}`.trim(),
+                email: user.email,
+                user_role: user.user_role,
+                department_id: user.department_id || null,
+                is_super_admin: user.is_super_admin ?? false,
                 must_change_password: user.must_change_password ?? false,
-                has_global_access:    user.has_global_access ?? false,
+                has_global_access: user.has_global_access ?? false,
             }));
 
             if (formData.rememberMe) {
@@ -134,7 +88,6 @@ const LoginPage = () => {
 
             const msg = response.data?.message || `Welcome back, ${user.first_name || 'Admin'}!`;
 
-            // Force password change on first login
             if (user.must_change_password) {
                 warning('Please set a new password before continuing.', 'Password Change Required');
                 setTimeout(() => navigate('/change-password'), 900);
@@ -142,12 +95,11 @@ const LoginPage = () => {
             }
 
             const route = user.user_role === 'Intake_Clerk' ? '/intake/dashboard'
-                : user.user_role === 'Assessment_Officer'  ? '/assessment/dashboard'
+                : user.user_role === 'Assessment_Officer' ? '/assessment/dashboard'
                     : '/dashboard';
 
             success(msg, 'Login Successful');
             setTimeout(() => navigate(route), 900);
-           // setTimeout(() => navigate('/dashboard'), 900);
         } catch (err) {
             const status = err.response?.status;
             const msg = err.response?.data?.message || 'Invalid email or password';
@@ -161,214 +113,188 @@ const LoginPage = () => {
     };
 
     return (
-        <Box sx={{minHeight: '100vh', bgcolor: T.bg, fontFamily: 'Plus Jakarta Sans, sans-serif'}}>
+        <Box sx={{
+            minHeight: '100vh',
+            bgcolor: T.bg,
+            color: T.darkText,
+            fontFamily: 'Plus Jakarta Sans, sans-serif',
+            position: 'relative'
+        }}>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
-                @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+                @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+                @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
             `}</style>
 
-            <Navbar/>
+            <Navbar />
 
-            <Container maxWidth="xs" sx={{py: {xs: 5, md: 8}}}>
+            <Container maxWidth="lg" sx={{ pt: { xs: 8, md: 12 }, pb: 8 }}>
                 <Box sx={{
-                    bgcolor: T.surface,
-                    borderRadius: '16px',
-                    border: `1px solid ${T.border}`,
-                    overflow: 'hidden',
-                    boxShadow: '0 8px 32px rgba(15,31,61,0.08)',
-                    animation: 'fadeUp 0.45s ease-out'
+                    display: 'flex',
+                    flexDirection: { xs: 'column', md: 'row' },
+                    alignItems: 'center',
+                    gap: 8
                 }}>
-                    <Box sx={{height: 4, bgcolor: T.accent}}/>
+                    {/* Left Side - Big Welcome Text */}
+                    <Box sx={{ flex: 1, textAlign: { xs: 'center', md: 'left' } }}>
+                        <Typography sx={{
+                            fontSize: { xs: '2.8rem', md: '4rem' },
+                            fontWeight: 800,
+                            lineHeight: 1.05,
+                            letterSpacing: '-0.04em',
+                            mb: 2
+                        }}>
+                            Welcome to the<br />
+                            Indigent Register<br />
+                            Portal
+                        </Typography>
+                        <Typography sx={{
+                            fontSize: '1.15rem',
+                            color: '#94A3B8',
+                            maxWidth: 420,
+                            mx: { xs: 'auto', md: 0 }
+                        }}>
+                            Admin &amp; Staff Access
+                        </Typography>
+                    </Box>
 
-                    <Box sx={{p: {xs: 3, md: 4}}}>
-                        {/* Header */}
-                        <Box sx={{textAlign: 'center', mb: 3.5}}>
-                            <Box sx={{
-                                width: 52,
-                                height: 52,
-                                borderRadius: '14px',
-                                bgcolor: T.accentSoft,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                mx: 'auto',
-                                mb: 1.5
-                            }}>
-                                <LockIcon sx={{fontSize: 24, color: T.accent}}/>
-                            </Box>
-                            <Typography sx={{
-                                fontWeight: 800,
-                                fontSize: '1.4rem',
-                                color: T.text,
-                                letterSpacing: '-0.3px',
-                                mb: 0.4,
-                                fontFamily: 'Plus Jakarta Sans, sans-serif'
-                            }}>
-                                Welcome Back
-                            </Typography>
-                            <Typography
-                                sx={{fontSize: '0.82rem', color: T.muted, fontFamily: 'Plus Jakarta Sans, sans-serif'}}>
-                                Sign in to your administrative dashboard
-                            </Typography>
-                        </Box>
+                    {/* Right Side - Login Card */}
+                    <Box sx={{
+                        width: '100%',
+                        maxWidth: 420,
+                        bgcolor: T.surface,
+                        borderRadius: '16px',
+                        boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.4)',
+                        overflow: 'hidden',
+                        animation: 'fadeUp 0.6s ease-out'
+                    }}>
+                        <Box sx={{ height: 6, bgcolor: T.accent }} />
 
-                        <Box component="form" onSubmit={handleSubmit} noValidate>
-                            <InputRow
-                                label="Email Address" name="email" type="email"
-                                placeholder="Enter your email" icon={EmailIcon}
-                                value={formData.email} onChange={handleChange} disabled={loading}
-                            />
-
-                            <InputRow
-                                label="Password" name="password"
-                                type={showPassword ? 'text' : 'password'}
-                                placeholder="Enter your password" icon={LockIcon}
-                                value={formData.password} onChange={handleChange} disabled={loading}
-                                suffix={
-                                    <Box component="button" type="button" onClick={() => setShowPassword(p => !p)}
-                                         disabled={loading}
-                                         sx={{
-                                             border: 'none',
-                                             background: 'transparent',
-                                             cursor: 'pointer',
-                                             display: 'flex',
-                                             p: 0.3,
-                                             borderRadius: '6px',
-                                             color: T.muted,
-                                             flexShrink: 0,
-                                             '&:hover': {color: T.accent, bgcolor: T.accentSoft},
-                                             transition: 'all 0.15s'
-                                         }}>
-                                        {showPassword ? <VisibilityOff sx={{fontSize: 16}}/> :
-                                            <Visibility sx={{fontSize: 16}}/>}
-                                    </Box>
-                                }
-                            />
-
-                            {/* Remember me + Forgot */}
-                            <Box sx={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                mb: 2.5,
-                                flexWrap: 'wrap',
-                                gap: 1
-                            }}>
-                                <Box sx={{display: 'flex', alignItems: 'center', gap: 0.9, cursor: 'pointer'}}
-                                     onClick={() => !loading && handleChange({
-                                         target: {
-                                             name: 'rememberMe',
-                                             checked: !formData.rememberMe
-                                         }
-                                     })}>
-                                    <Box sx={{
-                                        width: 16,
-                                        height: 16,
-                                        borderRadius: '4px',
-                                        flexShrink: 0,
-                                        border: `2px solid ${formData.rememberMe ? T.accent : T.border}`,
-                                        bgcolor: formData.rememberMe ? T.accent : 'transparent',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        transition: 'all 0.15s'
-                                    }}>
-                                        {formData.rememberMe && <Box sx={{
-                                            width: 8,
-                                            height: 5,
-                                            borderLeft: '2px solid #fff',
-                                            borderBottom: '2px solid #fff',
-                                            transform: 'rotate(-45deg) translateY(-1px)'
-                                        }}/>}
-                                    </Box>
-                                    <Typography sx={{
-                                        fontSize: '0.8rem',
-                                        color: T.text,
-                                        userSelect: 'none',
-                                        fontFamily: 'Plus Jakarta Sans, sans-serif'
-                                    }}>Remember me</Typography>
-                                </Box>
-                                <Box component="button" type="button" onClick={() => navigate('/forgot-password')}
-                                     sx={{
-                                         border: 'none',
-                                         bgcolor: 'transparent',
-                                         cursor: 'pointer',
-                                         fontFamily: 'Plus Jakarta Sans, sans-serif',
-                                         fontSize: '0.8rem',
-                                         color: T.accent,
-                                         fontWeight: 600,
-                                         p: 0,
-                                         '&:hover': {textDecoration: 'underline'}
-                                     }}>
-                                    Forgot password?
-                                </Box>
-                            </Box>
-
-                            {/* Submit */}
-                            <Box component="button" type="submit" disabled={loading}
-                                 sx={{
-                                     width: '100%',
-                                     py: 1.4,
-                                     border: 'none',
-                                     borderRadius: '12px',
-                                     cursor: loading ? 'not-allowed' : 'pointer',
-                                     fontFamily: 'Plus Jakarta Sans, sans-serif',
-                                     fontWeight: 700,
-                                     fontSize: '0.9rem',
-                                     bgcolor: loading ? T.border : T.accent,
-                                     color: loading ? T.muted : '#fff',
-                                     display: 'flex',
-                                     alignItems: 'center',
-                                     justifyContent: 'center',
-                                     gap: 1,
-                                     boxShadow: loading ? 'none' : `0 4px 14px ${T.accent}44`,
-                                     transition: 'all 0.2s ease',
-                                     '&:hover': {bgcolor: loading ? T.border : '#1641B8'}
-                                 }}>
-                                {loading ? <><CircularProgress size={16} sx={{color: T.muted}}/> Signing
-                                    in…</> : 'Sign In'}
-                            </Box>
-
-                            {/* Divider */}
-                            <Box sx={{display: 'flex', alignItems: 'center', gap: 1.5, my: 2.5}}>
-                                <Box sx={{flex: 1, height: 1, bgcolor: T.border}}/>
+                        <Box sx={{ p: { xs: 3.5, md: 4 } }}>
+                            <Box sx={{ textAlign: 'center', mb: 4 }}>
                                 <Typography sx={{
-                                    fontSize: '0.68rem',
-                                    color: T.muted,
-                                    fontWeight: 600,
-                                    textTransform: 'uppercase',
-                                    letterSpacing: 0.8,
-                                    fontFamily: 'Plus Jakarta Sans, sans-serif'
-                                }}>Authorized access only</Typography>
-                                <Box sx={{flex: 1, height: 1, bgcolor: T.border}}/>
+                                    fontWeight: 700,
+                                    fontSize: '1.35rem',
+                                    color: T.text,
+                                    mb: 0.5
+                                }}>
+                                    Start your journey by signing in below
+                                </Typography>
                             </Box>
 
-                            <Typography sx={{
-                                textAlign: 'center',
-                                fontSize: '0.82rem',
-                                color: T.muted,
-                                fontFamily: 'Plus Jakarta Sans, sans-serif'
-                            }}>
-                                Need an account?{' '}
-                                <Box component="button" type="button" onClick={() => navigate('/register')}
-                                     sx={{
-                                         border: 'none',
-                                         bgcolor: 'transparent',
-                                         cursor: 'pointer',
-                                         fontFamily: 'Plus Jakarta Sans, sans-serif',
-                                         fontWeight: 700,
-                                         fontSize: '0.82rem',
-                                         color: T.accent,
-                                         p: 0,
-                                         '&:hover': {textDecoration: 'underline'}
-                                     }}>
-                                    Register here
+                            <Box component="form" onSubmit={handleSubmit} noValidate>
+                                <InputRow
+                                    label="Email Address" name="email" type="email"
+                                    placeholder="Email Address" icon={EmailIcon}
+                                    value={formData.email} onChange={handleChange} disabled={loading}
+                                />
+
+                                <InputRow
+                                    label="Password" name="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    placeholder="Password" icon={LockIcon}
+                                    value={formData.password} onChange={handleChange} disabled={loading}
+                                    suffix={
+                                        <Box component="button" type="button" onClick={() => setShowPassword(p => !p)}
+                                             disabled={loading}
+                                             sx={{
+                                                 border: 'none', background: 'transparent', cursor: 'pointer',
+                                                 color: T.muted, '&:hover': { color: T.accent }
+                                             }}>
+                                            {showPassword ? <VisibilityOff sx={{fontSize: 18}}/> :
+                                                <Visibility sx={{fontSize: 18}}/>}
+                                        </Box>
+                                    }
+                                />
+
+                                {/* Remember me + Forgot */}
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer'}}
+                                         onClick={() => !loading && handleChange({ target: { name: 'rememberMe', checked: !formData.rememberMe }})}>
+                                        <Box sx={{
+                                            width: 18, height: 18, borderRadius: '4px',
+                                            border: `2px solid ${formData.rememberMe ? T.accent : '#CBD5E1'}`,
+                                            bgcolor: formData.rememberMe ? T.accent : 'transparent',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                        }}>
+                                            {formData.rememberMe && <Box sx={{ width: 8, height: 5, borderLeft: '2px solid white', borderBottom: '2px solid white', transform: 'rotate(-45deg)' }} />}
+                                        </Box>
+                                        <Typography sx={{ fontSize: '0.85rem', color: T.text }}>Remember me</Typography>
+                                    </Box>
+
+                                    <Box component="button" type="button" onClick={() => navigate('/forgot-password')}
+                                         sx={{
+                                             border: 'none', bgcolor: 'transparent', color: '#0EA5E9',
+                                             fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer',
+                                             '&:hover': { textDecoration: 'underline' }
+                                         }}>
+                                        Forgot your password?
+                                    </Box>
                                 </Box>
-                            </Typography>
+
+                                {/* Sign In Button - Red */}
+                                <Box component="button" type="submit" disabled={loading}
+                                     sx={{
+                                         width: '100%', py: 1.6, border: 'none',
+                                         borderRadius: '10px', cursor: loading ? 'not-allowed' : 'pointer',
+                                         fontWeight: 700, fontSize: '1rem',
+                                         bgcolor: loading ? '#94A3B8' : T.accent,
+                                         color: '#fff',
+                                         boxShadow: `0 10px 15px -3px ${T.accent}50`,
+                                         transition: 'all 0.2s ease',
+                                         '&:hover': { bgcolor: loading ? '#94A3B8' : '#B71C1C' }
+                                     }}>
+                                    {loading ? (
+                                        <><CircularProgress size={18} sx={{color: '#fff', mr: 1}}/> Signing in…</>
+                                    ) : 'Sign In'}
+                                </Box>
+
+                                <Typography sx={{
+                                    textAlign: 'center', mt: 3, fontSize: '0.8rem', color: T.muted
+                                }}>
+                                    Need an account?{' '}
+                                    <Box component="button" type="button" onClick={() => navigate('/register')}
+                                         sx={{ color: T.accent, fontWeight: 700, textDecoration: 'none', border: 'none', bgcolor: 'transparent' }}>
+                                        Register here
+                                    </Box>
+                                </Typography>
+                            </Box>
                         </Box>
                     </Box>
                 </Box>
             </Container>
+        </Box>
+    );
+};
+
+/* Re-used Input Component */
+const InputRow = ({label, name, type, placeholder, icon: Icon, value, onChange, disabled, suffix}) => {
+    const [focused, setFocused] = useState(false);
+    return (
+        <Box sx={{mb: 2.5}}>
+            <Typography sx={{
+                fontSize: '0.75rem', fontWeight: 600, color: '#475569',
+                mb: 0.8, textTransform: 'uppercase', letterSpacing: '0.5px'
+            }}>
+                {label}
+            </Typography>
+            <Box sx={{
+                display: 'flex', alignItems: 'center', gap: 1.5,
+                bgcolor: '#F8FAFC', border: `1.5px solid ${focused ? '#E30613' : '#E2E8F0'}`,
+                borderRadius: '10px', px: 2, py: 1.1,
+                transition: 'all 0.2s ease',
+            }}>
+                {Icon && <Icon sx={{ fontSize: 18, color: focused ? '#E30613' : '#64748B' }} />}
+                <input
+                    name={name} type={type || 'text'} placeholder={placeholder}
+                    value={value} onChange={onChange} disabled={disabled}
+                    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+                    style={{
+                        border: 'none', outline: 'none', background: 'transparent',
+                        flex: 1, fontSize: '0.95rem', color: '#0F172A'
+                    }}
+                />
+                {suffix}
+            </Box>
         </Box>
     );
 };
